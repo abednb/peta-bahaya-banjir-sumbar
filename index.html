@@ -1,0 +1,4547 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Peta Bahaya Banjir Provinsi Sumatera Barat</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- Leaflet MarkerCluster CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-dark: #0f172a;
+      --bg-surface: rgba(15, 23, 42, 0.90);
+      --bg-card: rgba(30, 41, 59, 0.78);
+      --border-color: rgba(255, 255, 255, 0.13);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-galodo: #a855f7;
+      --accent-tinggi: #ea4335;
+      --accent-sedang: #fbbc05;
+      --accent-rendah: #34a853;
+      --accent-na: #06b6d4;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --cyan: #38bdf8;
+      --focus-ring: #38bdf8;
+      --scrollbar-thumb: rgba(148, 163, 184, 0.65);
+      --scrollbar-track: rgba(15, 23, 42, 0.55);
+      --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* Top Navigation Header */
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      z-index: 1000;
+      box-shadow: 0 2px 14px rgba(15, 23, 42, 0.14);
+      color: var(--bg-dark);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-logos {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-logo-img {
+      display: block;
+      width: auto;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .brand-logo-big {
+      height: 42px;
+    }
+
+    .brand-logo-prr {
+      height: 38px;
+    }
+
+    .brand-logo-divider {
+      width: 1px;
+      height: 28px;
+      background: #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--bg-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: #475569;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge-live {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #38bdf8;
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    header .badge-live {
+      background: rgba(15, 23, 42, 0.08);
+      border: 1px solid rgba(15, 23, 42, 0.22);
+      color: var(--bg-dark);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: var(--bg-dark);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+      color: var(--bg-dark);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      border: 1px solid transparent;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.24);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #1e293b 0%, #1d4ed8 100%);
+      border-color: transparent;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    /* Main Container */
+    .app-main {
+      flex: 1;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #map {
+      flex: 1;
+      height: 100%;
+      background: #090d16;
+      z-index: 1;
+    }
+
+    /* Left Floating Panels Container */
+    .map-left-panels {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      width: 304px;
+      max-height: calc(100% - 28px);
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+      scrollbar-width: auto;
+    }
+
+    /* Collapsible <details> Map Panels (Modern Web Guidance Accordion Pattern) */
+    details.map-panel {
+      background: var(--bg-surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    details.map-panel>summary.panel-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+      border-radius: 12px;
+    }
+
+    details.map-panel>summary.panel-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.map-panel>summary.panel-summary:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    details.map-panel[open]>summary.panel-summary {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    .panel-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .panel-chevron {
+      font-size: 10px;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    details.map-panel[open]>summary .panel-chevron {
+      transform: rotate(90deg);
+      color: var(--cyan);
+    }
+
+    .panel-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .panel-body {
+      padding: 10px 12px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    details.map-panel::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      details.map-panel::details-content {
+        transition: block-size 0.24s ease, content-visibility 0.24s ease;
+        transition-behavior: allow-discrete;
+      }
+    }
+
+    details.map-panel:not([open])::details-content {
+      block-size: 0;
+    }
+
+    .badge-filter-status {
+      font-size: 10px;
+      font-weight: 600;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 1px 6px;
+      border-radius: 4px;
+      max-width: 106px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-filter-status.is-off {
+      color: var(--text-muted);
+      background: rgba(148, 163, 184, 0.12);
+      border-color: rgba(148, 163, 184, 0.25);
+    }
+
+    /* Form Controls inside Panels */
+    .control-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .control-field label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .control-row-inline {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .region-select {
+      width: 100%;
+      flex: 1;
+      min-width: 0;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #f8fafc;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .region-select:focus {
+      border-color: var(--cyan);
+    }
+
+    .region-select option {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
+    .region-select option:disabled {
+      color: #64748b;
+    }
+
+    .icon-mini-btn {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #cbd5e1;
+      border-radius: 7px;
+      padding: 0 9px;
+      font-size: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-mini-btn:hover {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #fff;
+    }
+
+    /* Accessible Scrollbars (Standard CSS per browser-ui-theming) */
+    .vertical-filter-list,
+    .drawer-content {
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      scrollbar-width: auto;
+    }
+
+    .vertical-filter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .filter-chip {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #cbd5e1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s ease;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .filter-chip:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .filter-chip.active {
+      background: rgba(59, 130, 246, 0.26);
+      border-color: #3b82f6;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .filter-chip-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .filter-chip .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .filter-count {
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(255, 255, 255, 0.09);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: #cbd5e1;
+      flex-shrink: 0;
+      margin-left: 6px;
+    }
+
+    .filter-chip.active .filter-count {
+      background: rgba(59, 130, 246, 0.4);
+      color: #dbeafe;
+    }
+
+    /* Accessible Switch Input (Native switch attr + cross-browser styled switch track) */
+    input.ui-switch[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 32px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin: 0;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    input.ui-switch[type="checkbox"]::before {
+      content: "";
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #f8fafc;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+
+    input.ui-switch[type="checkbox"]:checked {
+      background: var(--switch-accent, #0284c7);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    input.ui-switch[type="checkbox"]:checked::before {
+      transform: translateX(14px);
+    }
+
+    input.ui-switch[type="checkbox"]:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    /* Flood Hazard Model Subboxes (3 subboxes inside Flood Hazard Layer Panel) */
+    .flood-subboxes {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .flood-subbox {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 9px;
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .flood-subbox:hover {
+      background: rgba(30, 41, 59, 0.92);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .flood-subbox:has(input:checked) {
+      background: rgba(14, 116, 144, 0.24);
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    .flood-subbox-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .flood-subbox-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .flood-subbox-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .flood-subbox-desc {
+      font-size: 9.5px;
+      color: var(--text-muted);
+    }
+
+    /* Mini Gradient / Discrete Ramp inside each Flood Subbox */
+    .mini-ramp-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .mini-ramp-bar {
+      height: 7px;
+      width: 100%;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .mini-ramp-bar.depth-ramp {
+      background: linear-gradient(90deg, #bae6fd 0%, #38bdf8 22%, #0284c7 48%, #1d4ed8 76%, #1e1b4b 100%);
+    }
+
+    .mini-ramp-bar.index-ramp {
+      background: linear-gradient(90deg, #34a853 0%, #fbbc05 50%, #ea4335 100%);
+    }
+
+    .mini-ramp-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      font-family: 'JetBrains Mono', monospace;
+      color: #cbd5e1;
+    }
+
+    .mini-class-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .mini-class-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 2px 4px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #f1f5f9;
+    }
+
+    .mini-class-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Opacity Slider Control */
+    .opacity-control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 4px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .opacity-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .opacity-header output {
+      font-family: 'JetBrains Mono', monospace;
+      color: #38bdf8;
+    }
+
+    input[type="range"].opacity-slider {
+      width: 100%;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    /* Administrative Boundary Toggle Rows */
+    .boundary-toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .boundary-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .boundary-toggle-row:hover {
+      background: rgba(30, 41, 59, 0.9);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .boundary-toggle-row:has(input:checked) {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(30, 41, 59, 0.95);
+    }
+
+    .boundary-row-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .boundary-swatch {
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .boundary-count-hint {
+      font-size: 9.5px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Overview & Disclaimer Scrollable Panel */
+    #panel-overview .panel-title {
+      white-space: normal;
+      line-height: 1.3;
+    }
+
+    .info-scroll-box {
+      max-height: min(240px, 34vh);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 11px;
+      line-height: 1.55;
+      color: #cbd5e1;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+
+    .info-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .info-section-heading {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .info-section p {
+      text-align: justify;
+      hyphens: auto;
+    }
+
+    .info-class-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .info-class-list li {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-left-width: 3px;
+      border-radius: 6px;
+      padding: 6px 8px;
+      text-align: justify;
+    }
+
+    .info-class-list li.cls-rendah {
+      border-left-color: #34a853;
+    }
+
+    .info-class-list li.cls-sedang {
+      border-left-color: #fbbc05;
+    }
+
+    .info-class-list li.cls-tinggi {
+      border-left-color: #ea4335;
+    }
+
+    .info-disclaimer-box {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 8px;
+      padding: 8px 9px;
+    }
+
+    .info-disclaimer-box .info-section-heading {
+      color: #fbbf24;
+    }
+
+    .info-scope-note {
+      padding-top: 6px;
+      border-top: 1px dashed rgba(251, 191, 36, 0.3);
+      color: #fde68a;
+      font-weight: 500;
+    }
+
+    /* Leaflet scale control positioned neatly beside left panels */
+    .leaflet-bottom.leaflet-left {
+      left: 330px !important;
+      bottom: 12px !important;
+    }
+
+    /* Basemap Selector Dropdown */
+    .basemap-control {
+      position: absolute;
+      top: 14px;
+      right: 362px;
+      z-index: 500;
+      background: var(--bg-surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-lg);
+      transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .app-main.drawer-collapsed .basemap-control {
+      right: 58px;
+    }
+
+    .basemap-control select {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .basemap-control select option {
+      background: #0f172a;
+      color: #fff;
+    }
+
+    /* Side Drawer / Photo Gallery (20% narrower: 304px, hidden by default) */
+    .side-drawer {
+      width: 304px;
+      height: 100%;
+      background: var(--bg-surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-left: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      z-index: 900;
+      box-shadow: -10px 0 30px rgba(0, 0, 0, 0.6);
+      transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      flex-shrink: 0;
+    }
+
+    .side-drawer.collapsed {
+      width: 0;
+      border-left: none;
+      overflow: hidden;
+      transform: translateX(100%);
+    }
+
+    .drawer-header {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .drawer-header-top,
+    .drawer-header-sub {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .drawer-search {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-box {
+      flex: 1;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px 12px 8px 34px;
+      font-size: 12px;
+      color: var(--text-main);
+      font-family: inherit;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .drawer-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .drawer-empty {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 36px 16px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Expandable Survey Card in Drawer */
+    .survey-card {
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 12px;
+      flex-shrink: 0;
+      width: 100%;
+      min-height: 58px;
+      overflow: hidden;
+    }
+
+    .survey-card:hover {
+      background: rgba(51, 65, 85, 0.95);
+      border-color: rgba(59, 130, 246, 0.6);
+    }
+
+    .survey-card.active,
+    .survey-card.expanded {
+      border-color: var(--primary);
+      background: rgba(30, 41, 59, 0.98);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 0 1.5px var(--primary);
+    }
+
+    .card-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 36px;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .card-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .card-mini-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 7px;
+      overflow: hidden;
+      background: #020617;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-mini-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .card-id-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .card-id {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.2;
+      white-space: nowrap;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .card-subloc {
+      font-size: 10px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .card-tag {
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+      max-width: 122px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+
+    .card-chevron {
+      color: var(--text-muted);
+      font-size: 11px;
+      transition: transform 0.25s ease, color 0.2s ease;
+    }
+
+    .survey-card.expanded .card-chevron {
+      transform: rotate(180deg);
+      color: var(--primary);
+    }
+
+    .card-expand-body {
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      animation: fadeInCard 0.2s ease-out;
+    }
+
+    .survey-card.expanded .card-expand-body {
+      display: flex;
+    }
+
+    @keyframes fadeInCard {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card-thumb {
+      width: 100%;
+      height: 220px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #020617;
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      cursor: zoom-in;
+    }
+
+    .card-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+
+    .card-thumb:hover img {
+      transform: scale(1.04);
+    }
+
+    .card-thumb .no-img {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: var(--text-muted);
+      font-size: 12px;
+      gap: 7px;
+      cursor: default;
+    }
+
+    .card-extra-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .card-extra-thumb {
+      width: 52px;
+      height: 42px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      flex-shrink: 0;
+      cursor: zoom-in;
+      background: #020617;
+    }
+
+    .card-extra-thumb:hover {
+      border-color: var(--cyan);
+    }
+
+    .card-extra-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-badge-photo-count {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      color: #fff;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .card-thumb-hover-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 8px 12px;
+      background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.84) 100%);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .card-meta-row span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Custom Leaflet Marker Styling */
+    .custom-survey-marker {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .marker-pin {
+      width: 30px;
+      height: 30px;
+      border-radius: 50% 50% 50% 0;
+      position: absolute;
+      transform: rotate(-45deg);
+      left: 50%;
+      top: 50%;
+      margin: -23px 0 0 -15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+      border: 2px solid #ffffff;
+      transition: transform 0.2s ease;
+    }
+
+    .marker-pin i {
+      transform: rotate(45deg);
+      font-size: 12px;
+      color: #ffffff;
+    }
+
+    .custom-survey-marker:hover .marker-pin {
+      transform: rotate(-45deg) scale(1.2);
+      z-index: 1000;
+    }
+
+    .marker-pulse {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+      top: 50%;
+      left: 50%;
+      margin: -7px 0 0 -7px;
+      animation: pulseAnimation 2.4s infinite;
+    }
+
+    @keyframes pulseAnimation {
+      0% {
+        transform: scale(0.9);
+        opacity: 0.75;
+      }
+
+      55% {
+        transform: scale(2.1);
+        opacity: 0;
+      }
+
+      100% {
+        transform: scale(0.9);
+        opacity: 0;
+      }
+    }
+
+    /* Leaflet Popup Styling */
+    .leaflet-popup-content-wrapper {
+      background: rgba(15, 23, 42, 0.96) !important;
+      backdrop-filter: blur(20px) !important;
+      -webkit-backdrop-filter: blur(20px) !important;
+      border: 1px solid var(--border-color) !important;
+      border-radius: 16px !important;
+      color: var(--text-main) !important;
+      padding: 0 !important;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75) !important;
+      overflow: hidden !important;
+    }
+
+    .leaflet-popup-content {
+      margin: 0 !important;
+      width: 340px !important;
+      line-height: 1.4 !important;
+    }
+
+    .leaflet-popup-tip {
+      background: rgba(15, 23, 42, 0.96) !important;
+    }
+
+    .leaflet-container a.leaflet-popup-close-button {
+      color: #fff !important;
+      background: rgba(15, 23, 42, 0.75);
+      border-radius: 50%;
+      width: 24px !important;
+      height: 24px !important;
+      top: 8px !important;
+      right: 8px !important;
+      line-height: 22px !important;
+      font-size: 16px !important;
+      z-index: 20;
+    }
+
+    .popup-container {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .popup-photo-container {
+      position: relative;
+      width: 100%;
+      height: 175px;
+      background: #020617;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .popup-photo-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .popup-photo-container:hover img {
+      transform: scale(1.05);
+    }
+
+    .popup-photo-overlay {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .popup-zoom-hint {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .popup-details {
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .popup-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .popup-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .popup-date {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .popup-location {
+      font-size: 11px;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .popup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .grid-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .grid-cell.full-span {
+      grid-column: 1 / -1;
+    }
+
+    .grid-label {
+      font-size: 9px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .grid-val {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #f1f5f9;
+      word-break: break-word;
+    }
+
+    .popup-coords {
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 6px 10px;
+      border-radius: 6px;
+    }
+
+    .popup-copy-btn {
+      background: transparent;
+      border: none;
+      color: #38bdf8;
+      cursor: pointer;
+      font-size: 10px;
+      font-family: inherit;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .popup-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .popup-btn {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: inherit;
+      border: 1px solid var(--border-color);
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff !important;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .popup-btn:hover {
+      background: rgba(59, 130, 246, 0.32);
+      border-color: #3b82f6;
+    }
+
+    /* Native <dialog> Lightbox Modal for HD Photos */
+    dialog.lightbox-modal {
+      margin: auto;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      max-width: 92vw;
+      max-height: 90vh;
+      width: 92vw;
+      height: 90vh;
+      overflow: hidden;
+    }
+
+    dialog.lightbox-modal::backdrop {
+      background: rgba(2, 6, 23, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .lightbox-shell {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .lightbox-topbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(180deg, rgba(2, 6, 23, 0.9) 0%, transparent 100%);
+      z-index: 10;
+    }
+
+    .lightbox-title h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .lightbox-title p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .lightbox-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .lightbox-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .lightbox-btn:hover {
+      background: rgba(59, 130, 246, 0.45);
+      border-color: #3b82f6;
+      transform: scale(1.06);
+    }
+
+    .lightbox-img-wrapper {
+      max-width: 86vw;
+      max-height: 74vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .lightbox-img-wrapper img {
+      max-width: 100%;
+      max-height: 74vh;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
+      transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .lightbox-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border-color);
+      color: #fff;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.2s;
+      z-index: 10;
+    }
+
+    .lightbox-nav-btn:hover {
+      background: #2563eb;
+      transform: translateY(-50%) scale(1.08);
+    }
+
+    .lightbox-nav-prev {
+      left: 18px;
+    }
+
+    .lightbox-nav-next {
+      right: 18px;
+    }
+
+    .lightbox-footer {
+      position: absolute;
+      bottom: 14px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-color);
+      border-radius: 30px;
+      padding: 8px 18px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      align-items: center;
+      max-width: 92%;
+    }
+
+    .lightbox-footer strong {
+      color: #f8fafc;
+    }
+
+    /* Boundary Tooltips */
+    .admin-tooltip {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Crisp pixelated scaling on discrete Perka classification raster overlays */
+    .flood-overlay-classes {
+      image-rendering: pixelated;
+    }
+
+    /* Responsive */
+    @media (max-width: 1120px) {
+      .side-drawer {
+        width: 272px;
+      }
+
+      .basemap-control {
+        right: 330px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      header {
+        padding: 8px 12px;
+      }
+
+      .brand-logos {
+        gap: 7px;
+      }
+
+      .brand-logo-big {
+        height: 30px;
+      }
+
+      .brand-logo-prr {
+        height: 27px;
+      }
+
+      .brand-logo-divider {
+        height: 20px;
+      }
+
+      .brand-text p {
+        display: none;
+      }
+
+      .btn span {
+        display: none;
+      }
+
+      .side-drawer {
+        position: absolute;
+        right: 0;
+        width: 100%;
+        max-width: 288px;
+      }
+
+      .basemap-control {
+        top: 12px;
+        right: 54px;
+      }
+
+      .map-left-panels {
+        width: 256px;
+        top: 12px;
+        left: 12px;
+      }
+
+      .leaflet-bottom.leaflet-left {
+        left: 12px !important;
+      }
+    }
+    .btn.is-active-tool {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #38bdf8;
+    }
+
+    .btn.is-active-tool:hover {
+      background: #1e293b;
+      color: #7dd3fc;
+    }
+
+    /* ======================================================================
+       GIS Workbench, Attribute Table, Live Coords & Toast Notifications
+       ====================================================================== */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .gis-cursor-crosshair,
+    .gis-cursor-crosshair .leaflet-grab,
+    .gis-cursor-crosshair .leaflet-interactive {
+      cursor: crosshair !important;
+    }
+
+    /* Floating GIS Workbench Panel (Right side, toggled via Header "Alat GIS") */
+    .gis-workbench {
+      position: absolute;
+      top: 58px;
+      right: 14px;
+      width: 368px;
+      max-height: calc(100% - 92px);
+      z-index: 820;
+      background: var(--bg-surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .gis-workbench[hidden] {
+      display: none !important;
+    }
+
+    .gis-wb-header {
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.55);
+    }
+
+    .gis-wb-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .gis-wb-close {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-color);
+      color: #cbd5e1;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    .gis-wb-close:hover {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    /* Single-row scrollable accessible tablist (Modern Web Guidance) */
+    .gis-tablist {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: inline proximity;
+      border-bottom: 1px solid var(--border-color);
+      background: rgba(15, 23, 42, 0.4);
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+
+    .gis-tablist [role="tab"] {
+      flex: none;
+      scroll-snap-align: start;
+      position: relative;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 9px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .gis-tablist [role="tab"]:hover {
+      color: #f8fafc;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .gis-tablist [role="tab"][aria-selected="true"] {
+      color: #38bdf8;
+    }
+
+    .gis-tablist [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid #38bdf8;
+    }
+
+    .gis-busy-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #7dd3fc;
+      background: rgba(2, 132, 199, 0.18);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .gis-busy-bar[hidden] {
+      display: none !important;
+    }
+
+    .gis-wb-body {
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+
+    .gis-tabpanel[hidden] {
+      display: none !important;
+    }
+
+    .gis-tabpanel-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .gis-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .gis-field label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+      letter-spacing: 0.02em;
+    }
+
+    .gis-field select,
+    .gis-field input[type="text"] {
+      width: 100%;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      color: #f8fafc;
+      font-family: inherit;
+    }
+
+    .gis-field select option,
+    .gis-field select optgroup {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
+    .gis-btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .gis-btn {
+      flex: 1;
+      min-width: 90px;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid var(--border-color);
+      color: #e2e8f0;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .gis-btn:hover:not(:disabled) {
+      background: rgba(51, 65, 85, 0.95);
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+
+    .gis-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .gis-btn.is-active {
+      background: rgba(2, 132, 199, 0.35);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .gis-btn-primary {
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #ffffff;
+    }
+
+    .gis-btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #0369a1 0%, #1d4ed8 100%);
+    }
+
+    .gis-btn-block {
+      width: 100%;
+    }
+
+    .gis-dropzone {
+      border: 1.5px dashed rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      padding: 14px 12px;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .gis-dropzone.is-drag {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .gis-dropzone p {
+      font-size: 11px;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+
+    .gis-dropzone small {
+      font-size: 9.5px;
+      color: var(--text-muted);
+    }
+
+    .gis-section-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 2px;
+    }
+
+    .gis-layer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .gis-layer-item {
+      background: rgba(30, 41, 59, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 9px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .gis-layer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .gis-layer-check {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .gis-layer-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .gis-layer-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gis-mini-tag {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(250, 204, 21, 0.18);
+      color: #fde047;
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      flex-shrink: 0;
+    }
+
+    .gis-layer-btns {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .gis-icon-btn {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+    }
+
+    .gis-icon-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .gis-icon-btn.is-danger:hover {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .gis-layer-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 9.5px;
+      color: var(--text-muted);
+    }
+
+    .gis-mini-slider {
+      width: 82px;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    .gis-empty-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      padding: 8px;
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .gis-radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: rgba(30, 41, 59, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+
+    .gis-radio-opt {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+
+    .gis-radio-opt input {
+      accent-color: #38bdf8;
+    }
+
+    .gis-id-card,
+    .gis-result-card {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 9px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .gis-id-card h4,
+    .gis-result-card h4 {
+      font-size: 11px;
+      font-weight: 700;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gis-coord-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10.5px;
+    }
+
+    .gis-coord-lbl {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #38bdf8;
+      width: 28px;
+    }
+
+    .gis-coord-row code {
+      flex: 1;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 3px 6px;
+      border-radius: 5px;
+    }
+
+    .gis-kv-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .gis-kv {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .gis-kv span {
+      color: var(--text-muted);
+    }
+
+    .gis-kv strong {
+      color: #f8fafc;
+      text-align: right;
+    }
+
+    .gis-cls-pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid;
+    }
+
+    .gis-mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+    }
+
+    .gis-mini-table td {
+      padding: 2px 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      vertical-align: top;
+    }
+
+    .gis-mini-table td:first-child {
+      color: var(--text-muted);
+      font-weight: 600;
+      width: 42%;
+    }
+
+    .gis-zonal-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin: 2px 0;
+    }
+
+    .gis-zonal-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      padding: 4px 7px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.55);
+    }
+
+    .gis-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    .gis-stat-meta,
+    .gis-stat-foot {
+      font-size: 11px;
+      color: #e2e8f0;
+    }
+
+    .gis-stat-note {
+      font-size: 9.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .gis-note-ok {
+      font-size: 11px;
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      border-radius: 8px;
+      padding: 7px 9px;
+      line-height: 1.45;
+    }
+
+    .gis-note-warn {
+      font-size: 10.5px;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 8px;
+      padding: 7px 9px;
+      line-height: 1.45;
+    }
+
+    .gis-measure-tip {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid #38bdf8;
+      color: #f8fafc;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Live Cursor Coordinates Pill (Bottom Right) */
+    .gis-coords-pill {
+      position: absolute;
+      right: 14px;
+      bottom: 28px;
+      z-index: 480;
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    /* Bottom Responsive Attribute Table Sheet (Modern Web Guidance) */
+    .gis-attr-panel {
+      position: absolute;
+      left: 330px;
+      right: 14px;
+      bottom: 14px;
+      z-index: 860;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .gis-attr-panel[hidden] {
+      display: none !important;
+    }
+
+    .gis-attr-head {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(30, 41, 59, 0.7);
+    }
+
+    .gis-attr-head-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .gis-attr-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .gis-table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(250px, 34vh);
+      container-type: inline-size;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+
+    .gis-attr-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 11px;
+    }
+
+    .gis-attr-table caption {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+    }
+
+    .gis-attr-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+    }
+
+    .gis-attr-table thead th {
+      background: #1e293b;
+      color: #7dd3fc;
+      text-align: left;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+      white-space: nowrap;
+    }
+
+    .gis-attr-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      background: #0f172a;
+      color: #94a3b8;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      padding: 5px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      z-index: 1;
+    }
+
+    .gis-attr-table tbody td {
+      padding: 5px 9px;
+      color: #e2e8f0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      white-space: nowrap;
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gis-attr-table tbody tr {
+      cursor: pointer;
+    }
+
+    .gis-attr-table tbody tr:hover td,
+    .gis-attr-table tbody tr:hover th {
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .gis-attr-table tbody tr.is-selected td,
+    .gis-attr-table tbody tr.is-selected th {
+      background: rgba(250, 204, 21, 0.18);
+      color: #fef08a;
+    }
+
+    /* Accessible Toast Notification Stack (popover="manual" + fallback) */
+    .gis-toast-stack {
+      position: fixed;
+      inset: auto 16px 56px auto;
+      margin: 0;
+      padding: 0;
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-width: min(360px, calc(100vw - 32px));
+      z-index: 2500;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    @supports not selector(:popover-open) {
+      .gis-toast-stack[popover]:empty {
+        display: none;
+      }
+    }
+
+    .gis-toast {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #f8fafc;
+      padding: 9px 11px;
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+
+    .gis-toast.is-ok {
+      border-color: rgba(52, 211, 153, 0.55);
+    }
+
+    .gis-toast.is-ok i {
+      color: #34d399;
+    }
+
+    .gis-toast.is-warn {
+      border-color: rgba(251, 191, 36, 0.55);
+    }
+
+    .gis-toast.is-warn i {
+      color: #fbbf24;
+    }
+
+    .gis-toast.is-err {
+      border-color: rgba(248, 113, 113, 0.6);
+    }
+
+    .gis-toast.is-err i {
+      color: #f87171;
+    }
+
+    .gis-toast.is-info i {
+      color: #38bdf8;
+    }
+
+    .gis-toast-msg {
+      flex: 1;
+    }
+
+    .gis-toast-close {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .gis-toast-close:hover {
+      color: #ffffff;
+    }
+
+    @media (max-width: 768px) {
+      .gis-workbench {
+        right: 10px;
+        left: 10px;
+        width: auto;
+        top: 56px;
+      }
+
+      .gis-attr-panel {
+        left: 10px;
+        right: 10px;
+      }
+
+      .gis-coords-pill {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Top Application Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-logos" aria-label="Logo Badan Informasi Geospasial dan Satgas PRR Sumatera Bangkit">
+        <img src="assets/logo_big.png" alt="Logo Badan Informasi Geospasial (BIG)"
+          class="brand-logo-img brand-logo-big" width="37" height="42" decoding="async" fetchpriority="high">
+        <span class="brand-logo-divider" aria-hidden="true"></span>
+        <img src="assets/logo_satgas_prr.png" alt="Logo Satgas PRR Sumatera Bangkit"
+          class="brand-logo-img brand-logo-prr" width="72" height="38" decoding="async" fetchpriority="high">
+      </div>
+      <div class="brand-text">
+        <h1>
+          Peta Bahaya Banjir Provinsi Sumatera Barat
+          <span class="badge-live">Tahun 2026</span>
+        </h1>
+        <p id="header-subtitle">16 Kabupaten/Kota di Provinsi Sumatera Barat (sesuai Renduk Kementerian PPN/Bappenas dan Satgas PRRP
+          Sumatera) </p>
+      </div>
+    </div>
+
+    <!-- Header Actions -->
+    <div class="header-actions">
+      <button class="btn" id="btn-toggle-gis" type="button" aria-expanded="false"
+        title="Buka Tools Spasial (Upload, Identify, Ukur, Clip, Overlay, Geometri, Query, Ekspor)">
+        <i class="fa-solid fa-toolbox"></i>
+        <span>Tools Spasial</span>
+      </button>
+      <button class="btn" id="btn-toggle-drawer" type="button" aria-expanded="false"
+        title="Tampilkan / Sembunyikan Galeri Foto &amp; Daftar Titik">
+        <i class="fa-solid fa-images"></i>
+        <span>Galeri Foto</span>
+      </button>
+      <button class="btn" id="btn-reset-map" type="button" title="Zoom ke Semua Titik Terfilter">
+        <i class="fa-solid fa-expand"></i>
+        <span>Zoom Semua</span>
+      </button>
+      <button class="btn btn-primary" id="btn-export-geojson" type="button"
+        title="Download Titik Terfilter sebagai GeoJSON">
+        <i class="fa-solid fa-file-export"></i>
+        <span>Export</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Map & Drawer Area (Right Sidebar hidden by default) -->
+  <div class="app-main drawer-collapsed" id="app-main">
+
+    <!-- Left Map Floating Panels -->
+    <div class="map-left-panels" aria-label="Panel Kontrol Peta">
+
+      <!-- 1. Layer Bahaya Banjir (Expanded by default; Kelas Bahaya Banjir Sumbar RP100 ON) -->
+      <details class="map-panel" id="panel-flood-model" open>
+        <summary class="panel-summary">
+          <span class="panel-title-wrap">
+            <i class="fa-solid fa-chevron-right panel-chevron" aria-hidden="true"></i>
+            <span class="panel-title">
+              <i class="fa-solid fa-water" style="color: #38bdf8;" aria-hidden="true"></i>
+              <span>Layer Bahaya Banjir</span>
+            </span>
+          </span>
+          <span class="badge-filter-status" id="flood-status-badge">RP100 &bull; Kelas</span>
+        </summary>
+
+        <div class="panel-body">
+          <!-- 5a. Dropdown for per Kabupaten/Kota or whole Sumbar -->
+          <div class="control-field">
+            <label for="flood-kab-select">Wilayah Kabupaten / Kota</label>
+            <div class="control-row-inline">
+              <select id="flood-kab-select" class="region-select">
+                <option value="all">Semua Sumatera Barat (16 Kab/Kota)</option>
+              </select>
+              <button type="button" class="icon-mini-btn" id="btn-zoom-flood-region"
+                title="Zoom ke Wilayah Layer Bahaya Banjir" aria-label="Zoom ke wilayah layer bahaya banjir">
+                <i class="fa-solid fa-crosshairs" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- 5b. Dropdown for Return Period -->
+          <div class="control-field">
+            <label for="flood-rp-select">Return Period</label>
+            <select id="flood-rp-select" class="region-select">
+              <!-- Populated dynamically from FLOOD_LAYERS_MANIFEST -->
+            </select>
+          </div>
+
+          <!-- 5b. 3 Subboxes: Potensi Genangan Banjir, Indeks Bahaya Banjir, Kelas Bahaya Banjir -->
+          <div class="flood-subboxes" role="group" aria-label="Pilihan Layer Bahaya Banjir">
+
+            <!-- Subbox 1: Potensi Genangan Banjir -->
+            <div class="flood-subbox" data-flood-subbox="depth">
+              <label class="flood-subbox-head" for="toggle-flood-depth">
+                <span class="flood-subbox-title-group">
+                  <span class="flood-subbox-title">
+                    <i class="fa-solid fa-ruler-vertical" style="color: #38bdf8; font-size: 11px;"
+                      aria-hidden="true"></i>
+                    <span>Potensi Genangan Banjir</span>
+                  </span>
+                  <span class="flood-subbox-desc">Kedalaman genangan model (m)</span>
+                </span>
+                <input type="checkbox" switch class="ui-switch flood-layer-switch" id="toggle-flood-depth"
+                  data-flood-layer="depth" style="--switch-accent: #0284c7;">
+              </label>
+              <div class="mini-ramp-wrap">
+                <div class="mini-ramp-bar depth-ramp" aria-hidden="true"></div>
+                <div class="mini-ramp-ticks">
+                  <span>0.15 m</span>
+                  <span>0.76 m</span>
+                  <span>1.50 m</span>
+                  <span>&ge;3.5 m</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Subbox 2: Indeks Bahaya Banjir -->
+            <div class="flood-subbox" data-flood-subbox="index">
+              <label class="flood-subbox-head" for="toggle-flood-index">
+                <span class="flood-subbox-title-group">
+                  <span class="flood-subbox-title">
+                    <i class="fa-solid fa-chart-line" style="color: #fbbc05; font-size: 11px;" aria-hidden="true"></i>
+                    <span>Indeks Bahaya Banjir</span>
+                  </span>
+                  <span class="flood-subbox-desc">Indeks Fuzzy Large kontinu (0.0 &ndash; 1.0)</span>
+                </span>
+                <input type="checkbox" switch class="ui-switch flood-layer-switch" id="toggle-flood-index"
+                  data-flood-layer="index" style="--switch-accent: #d97706;">
+              </label>
+              <div class="mini-ramp-wrap">
+                <div class="mini-ramp-bar index-ramp" aria-hidden="true"></div>
+                <div class="mini-ramp-ticks">
+                  <span>0.0 (Rendah)</span>
+                  <span>0.5 (Sedang)</span>
+                  <span>1.0 (Tinggi)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Subbox 3: Kelas Bahaya Banjir (ON by default) -->
+            <div class="flood-subbox" data-flood-subbox="classes">
+              <label class="flood-subbox-head" for="toggle-flood-classes">
+                <span class="flood-subbox-title-group">
+                  <span class="flood-subbox-title">
+                    <i class="fa-solid fa-layer-group" style="color: #ea4335; font-size: 11px;" aria-hidden="true"></i>
+                    <span>Kelas Bahaya Banjir</span>
+                  </span>
+                  <span class="flood-subbox-desc">Klasifikasi Perka BNPB No. 02/2012</span>
+                </span>
+                <input type="checkbox" switch class="ui-switch flood-layer-switch" id="toggle-flood-classes"
+                  data-flood-layer="classes" style="--switch-accent: #dc2626;" checked>
+              </label>
+              <div class="mini-class-pills">
+                <span class="mini-class-pill">
+                  <span class="mini-class-dot" style="background: #34a853;"></span>Rendah
+                </span>
+                <span class="mini-class-pill">
+                  <span class="mini-class-dot" style="background: #fbbc05;"></span>Sedang
+                </span>
+                <span class="mini-class-pill">
+                  <span class="mini-class-dot" style="background: #ea4335;"></span>Tinggi
+                </span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Opacity Slider -->
+          <div class="opacity-control-row">
+            <div class="opacity-header">
+              <label for="flood-opacity-slider">Transparansi Layer</label>
+              <output id="flood-opacity-val" for="flood-opacity-slider">75%</output>
+            </div>
+            <input type="range" id="flood-opacity-slider" class="opacity-slider" min="15" max="100" step="5" value="75">
+          </div>
+        </div>
+      </details>
+
+      <!-- 2. Survei Validasi Lapangan (Collapsed & OFF by default; click any sublayer to enable, click again to turn OFF) -->
+      <details class="map-panel" id="panel-survey-filter">
+        <summary class="panel-summary">
+          <span class="panel-title-wrap">
+            <i class="fa-solid fa-chevron-right panel-chevron" aria-hidden="true"></i>
+            <span class="panel-title">
+              <i class="fa-solid fa-clipboard-check" style="color: #38bdf8;" aria-hidden="true"></i>
+              <span>Survei Validasi Lapangan</span>
+            </span>
+          </span>
+          <span class="badge-filter-status is-off" id="filter-status-badge">Off</span>
+        </summary>
+
+        <div class="panel-body">
+          <div class="control-field">
+            <label for="kab-select">Kabupaten / Kota</label>
+            <select id="kab-select" class="region-select">
+              <option value="all">Semua Kab/Kota</option>
+            </select>
+          </div>
+
+          <div class="vertical-filter-list" id="category-filter-list">
+            <!-- Rendered dynamically by JavaScript (Flooded categories only) -->
+          </div>
+        </div>
+      </details>
+
+      <!-- 3. Administrative Boundaries (Collapsed by default; Kabupaten ON, Kecamatan & Desa/Kelurahan OFF) -->
+      <details class="map-panel" id="panel-boundaries">
+        <summary class="panel-summary">
+          <span class="panel-title-wrap">
+            <i class="fa-solid fa-chevron-right panel-chevron" aria-hidden="true"></i>
+            <span class="panel-title">
+              <i class="fa-solid fa-draw-polygon" style="color: #38bdf8;" aria-hidden="true"></i>
+              <span>Batas Administrasi</span>
+            </span>
+          </span>
+          <span class="badge-filter-status" id="boundary-status-badge">1/3</span>
+        </summary>
+
+        <div class="panel-body">
+          <div class="boundary-toggle-list">
+            <label class="boundary-toggle-row" for="toggle-admin-kab">
+              <span class="boundary-row-left">
+                <span class="boundary-swatch" style="background: #38bdf8;"></span>
+                <span>Kabupaten / Kota</span>
+                <span class="boundary-count-hint" id="count-admin-kab"></span>
+              </span>
+              <input type="checkbox" switch class="ui-switch" id="toggle-admin-kab" style="--switch-accent: #0284c7;" checked>
+            </label>
+
+            <label class="boundary-toggle-row" for="toggle-admin-kec">
+              <span class="boundary-row-left">
+                <span class="boundary-swatch" style="background: #fbbf24;"></span>
+                <span>Kecamatan</span>
+                <span class="boundary-count-hint" id="count-admin-kec"></span>
+              </span>
+              <input type="checkbox" switch class="ui-switch" id="toggle-admin-kec" style="--switch-accent: #d97706;">
+            </label>
+
+            <label class="boundary-toggle-row" for="toggle-admin-desa">
+              <span class="boundary-row-left">
+                <span class="boundary-swatch" style="background: #34d399;"></span>
+                <span>Desa / Kelurahan</span>
+                <span class="boundary-count-hint" id="count-admin-desa"></span>
+              </span>
+              <input type="checkbox" switch class="ui-switch" id="toggle-admin-desa" style="--switch-accent: #059669;">
+            </label>
+          </div>
+        </div>
+      </details>
+
+      <!-- 4. Gambaran Umum Peta dan Disclaimer (Collapsed by default, proportional scrollable box) -->
+      <details class="map-panel" id="panel-overview">
+        <summary class="panel-summary">
+          <span class="panel-title-wrap">
+            <i class="fa-solid fa-chevron-right panel-chevron" aria-hidden="true"></i>
+            <span class="panel-title">
+              <i class="fa-solid fa-circle-info" style="color: #38bdf8;" aria-hidden="true"></i>
+              <span>Gambaran Umum Peta dan Disclaimer</span>
+            </span>
+          </span>
+        </summary>
+
+        <div class="panel-body">
+          <div class="info-scroll-box" tabindex="0" aria-label="Teks Gambaran Umum Peta dan Disclaimer">
+            <section class="info-section">
+              <h3 class="info-section-heading">
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                <span>Gambaran Umum</span>
+              </h3>
+              <p>
+                Peta bahaya banjir disusun menggunakan pendekatan 2D hydrodynamic modeling berbasis direct
+                rainfall-on-grid dengan mesin simulasi Deltares SFINCS v2.4.0 melalui tools HydroMT-SFINCS (Leijnse et
+                al., 2021; Eilander et al., 2023) yang disusun berdasarkan ketersediaan data topografi, tutupan lahan,
+                tanah, dan curah hujan pada saat pemodelan dilakukan. Peta ini menampilkan sebaran spasial tingkat
+                ancaman banjir dalam tiga kelas bahaya berdasarkan parameter maksimum water depth (kedalaman genangan)
+                hasil simulasi model banjir dengan pendekatan hidrodinamika berbasis direct rainfall-on-grid. Nilai
+                kedalaman banjir dikelaskan melalui metode direct depth threshold sesuai Peraturan Kepala BNPB No. 02
+                Tahun 2012 (Pedoman Umum Pengkajian Risiko Bencana) dengan palet warna standar tiga warna.
+              </p>
+              <ol class="info-class-list">
+                <li class="cls-rendah">
+                  <strong>1. Warna Hijau</strong> menunjukkan <strong>Kelas Rendah</strong> (dibawah 0,76 m, dengan
+                  indeks bahaya 1), yang umumnya berupa genangan dangkal dengan potensi dampak berupa gangguan
+                  mobilitas lokal, terhambatnya akses jalan lingkungan, serta kerusakan fisik dan kerugian ekonomi
+                  tingkat ringan.
+                </li>
+                <li class="cls-sedang">
+                  <strong>2. Warna Kuning</strong> menunjukkan <strong>Kelas Sedang</strong> (0,76 sampai 1,50 m,
+                  dengan indeks bahaya 2), yang berpotensi melumpuhkan akses transportasi jalan raya, menggenangi rumah
+                  dan fasilitas umum, menimbulkan risiko keselamatan bagi kelompok rentan, serta menyebabkan kerusakan
+                  bangunan tingkat menengah.
+                </li>
+                <li class="cls-tinggi">
+                  <strong>3. Warna Merah</strong> menunjukkan <strong>Kelas Tinggi</strong> (diatas 1,50 m, dengan
+                  indeks bahaya 3), yang merepresentasikan genangan dalam dengan potensi dampak paling berat berupa
+                  ancaman langsung terhadap keselamatan jiwa, kerusakan berat pada struktur permukiman dan infrastruktur
+                  vital, serta terputusnya layanan publik sehingga menjadi zona prioritas utama mitigasi, early warning,
+                  dan evakuasi wajib.
+                </li>
+              </ol>
+            </section>
+
+            <section class="info-section info-disclaimer-box">
+              <h3 class="info-section-heading">
+                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                <span>Disclaimer</span>
+              </h3>
+              <p>
+                Informasi pada peta ini ditujukan sebagai acuan indikatif dalam perencanaan tata ruang wilayah,
+                pengkajian risiko bencana, mitigasi, dan kesiapsiagaan tingkat provinsi sesuai Perka BNPB No. 02 Tahun
+                2012. Peta ini tidak dapat digunakan secara langsung untuk menggantikan kajian hidraulika rinci tingkat
+                tapak, pengukuran penampang melintang sungai, maupun perencanaan teknis Detailed Engineering Design
+                (DED) infrastruktur pengendalian banjir, karena keterbatasan resolusi DEM terhadap struktur mikro
+                seperti gorong-gorong, saluran drainase perkotaan, dan tanggul lokal. Hasil pemodelan bersifat dinamis
+                dan dapat diperbarui sewaktu-waktu apabila tersedia data DEM resolusi tinggi (seperti LiDAR atau DEMNAS
+                resolusi yang lebih tinggi), geometri sungai hasil survei BWS, maupun catatan kejadian banjir lapangan
+                terbaru.
+              </p>
+              <p class="info-scope-note">
+                Serta peta ini hanya terbatas untuk merepresentasikan bahaya bencana banjir yang berasal dari luapan
+                sungai atau fluvial flood, tidak termasuk banjir bandang dan banjir pesisir/rob.
+              </p>
+            </section>
+          </div>
+        </div>
+      </details>
+
+    </div>
+
+    <!-- Floating Basemap Background Selector -->
+    <div class="basemap-control">
+      <i class="fa-solid fa-layer-group" style="color: #38bdf8;" aria-hidden="true"></i>
+      <label for="basemap-select" style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Basemap
+        Background:</label>
+      <select id="basemap-select">
+        <option value="google-hybrid" selected>Google Hybrid (Satelit + Label)</option>
+        <option value="rbi-big">RBI Basemap (BIG)</option>
+        <option value="google-sat">Google Satellite</option>
+        <option value="google-streets">Google Maps</option>
+        <option value="esri-sat">ESRI World Imagery</option>
+        <option value="osm">OpenStreetMap</option>
+        <option value="carto-dark">CartoDB Dark Matter</option>
+      </select>
+    </div>
+
+    <!-- Leaflet Map Element -->
+    <div id="map"></div>
+
+    <!-- Live Cursor Coordinates Pill -->
+    <div class="gis-coords-pill" aria-label="Koordinat kursor peta">
+      <i class="fa-solid fa-location-crosshairs" style="color: #38bdf8;" aria-hidden="true"></i>
+      <span id="gis-live-coords">-0.95000, 100.35000</span>
+    </div>
+
+    <!-- Floating Client-Side GIS Workbench (Hidden by default; opened via Header "Tools Spasial") -->
+    <section class="gis-workbench" id="gis-workbench" aria-label="Tools Spasial (Client-Side)" hidden>
+      <div class="gis-wb-header">
+        <div class="gis-wb-title">
+          <i class="fa-solid fa-toolbox" style="color: #38bdf8;" aria-hidden="true"></i>
+          <span>Tools Spasial (Client-Side)</span>
+        </div>
+        <button type="button" class="gis-wb-close" id="gis-btn-close-wb" title="Tutup Tools Spasial"
+          aria-label="Tutup panel Tools Spasial">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- Accessible Single-Row Scrollable Tablist -->
+      <div class="gis-tablist" id="gis-tablist" role="tablist" aria-label="Kategori Tools Spasial">
+        <button type="button" role="tab" id="tab-gis-upload" data-gis-tab="upload" aria-selected="true" tabindex="0">
+          <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i><span>Upload</span>
+        </button>
+        <button type="button" role="tab" id="tab-gis-identify" data-gis-tab="identify" aria-selected="false" tabindex="-1">
+          <i class="fa-solid fa-crosshairs" aria-hidden="true"></i><span>Identify</span>
+        </button>
+        <button type="button" role="tab" id="tab-gis-measure" data-gis-tab="measure" aria-selected="false" tabindex="-1">
+          <i class="fa-solid fa-ruler-combined" aria-hidden="true"></i><span>Ukur</span>
+        </button>
+        <button type="button" role="tab" id="tab-gis-clip" data-gis-tab="clip" aria-selected="false" tabindex="-1">
+          <i class="fa-solid fa-crop-simple" aria-hidden="true"></i><span>Clip</span>
+        </button>
+        <button type="button" role="tab" id="tab-gis-overlay" data-gis-tab="overlay" aria-selected="false" tabindex="-1">
+          <i class="fa-solid fa-object-group" aria-hidden="true"></i><span>Overlay</span>
+        </button>
+        <button type="button" role="tab" id="tab-gis-geometry" data-gis-tab="geometry" aria-selected="false" tabindex="-1">
+          <i class="fa-solid fa-calculator" aria-hidden="true"></i><span>Geometri</span>
+        </button>
+        <button type="button" role="tab" id="tab-gis-query" data-gis-tab="query" aria-selected="false" tabindex="-1">
+          <i class="fa-solid fa-magnifying-glass-chart" aria-hidden="true"></i><span>Query</span>
+        </button>
+        <button type="button" role="tab" id="tab-gis-export" data-gis-tab="export" aria-selected="false" tabindex="-1">
+          <i class="fa-solid fa-file-export" aria-hidden="true"></i><span>Ekspor</span>
+        </button>
+      </div>
+
+      <!-- Processing Indicator -->
+      <div class="gis-busy-bar" id="gis-busy-bar" hidden>
+        <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+        <span id="gis-busy-text">Memproses...</span>
+      </div>
+
+      <div class="gis-wb-body">
+        <!-- 1. UPLOAD & LAYER KUSTOM -->
+        <div class="gis-tabpanel" role="tabpanel" aria-labelledby="tab-gis-upload" data-gis-panel="upload">
+          <div class="gis-tabpanel-inner">
+            <div class="gis-dropzone" id="gis-dropzone">
+              <i class="fa-solid fa-file-arrow-up" style="font-size: 22px; color: #38bdf8;" aria-hidden="true"></i>
+              <p>Tarik &amp; lepas file spasial di sini, atau pilih dari komputer</p>
+              <button type="button" class="gis-btn gis-btn-primary" id="gis-btn-browse" style="flex: none; padding: 6px 14px;">
+                <i class="fa-solid fa-folder-open" aria-hidden="true"></i> Pilih File
+              </button>
+              <input type="file" id="gis-file-input" multiple hidden
+                accept=".zip,.geojson,.json,.kml,.kmz,.csv,.tif,.tiff">
+              <small>Mendukung: Shapefile (.zip), GeoJSON, KML, KMZ, CSV (lon/lat atau WKT), GeoTIFF (.tif)</small>
+            </div>
+
+            <div class="gis-section-title">
+              <span>Layer Kustom &amp; Hasil Analisis</span>
+              <span class="badge-filter-status" id="gis-custom-count">0</span>
+            </div>
+            <div class="gis-layer-list" id="gis-custom-layer-list"></div>
+          </div>
+        </div>
+
+        <!-- 2. IDENTIFY -->
+        <div class="gis-tabpanel" role="tabpanel" aria-labelledby="tab-gis-identify" data-gis-panel="identify" hidden>
+          <div class="gis-tabpanel-inner">
+            <button type="button" class="gis-btn gis-btn-block" id="gis-btn-identify-toggle" aria-pressed="false">
+              <i class="fa-solid fa-crosshairs" aria-hidden="true"></i> Aktifkan Mode Identify
+            </button>
+            <div class="gis-empty-hint" id="gis-identify-result">
+              Aktifkan mode Identify lalu klik titik mana saja di peta untuk melihat koordinat (DD &amp; DMS), wilayah
+              administrasi, kelas/kedalaman bahaya banjir model, dan atribut layer unggahan.
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. UKUR JARAK & LUAS -->
+        <div class="gis-tabpanel" role="tabpanel" aria-labelledby="tab-gis-measure" data-gis-panel="measure" hidden>
+          <div class="gis-tabpanel-inner">
+            <div class="gis-btn-row">
+              <button type="button" class="gis-btn" id="gis-btn-measure-line">
+                <i class="fa-solid fa-ruler" aria-hidden="true"></i> Ukur Jarak
+              </button>
+              <button type="button" class="gis-btn" id="gis-btn-measure-area">
+                <i class="fa-solid fa-vector-square" aria-hidden="true"></i> Ukur Luas
+              </button>
+            </div>
+            <div class="gis-btn-row">
+              <button type="button" class="gis-btn" id="gis-btn-measure-undo" disabled>
+                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Undo Titik
+              </button>
+              <button type="button" class="gis-btn gis-btn-primary" id="gis-btn-measure-finish" disabled>
+                <i class="fa-solid fa-check" aria-hidden="true"></i> Selesai
+              </button>
+            </div>
+            <button type="button" class="gis-btn gis-btn-block" id="gis-btn-measure-clear">
+              <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Bersihkan Pengukuran
+            </button>
+            <div class="gis-empty-hint" id="gis-measure-output">
+              Pilih <strong>Ukur Jarak</strong> atau <strong>Ukur Luas</strong>, klik titik-titik di peta (perhitungan
+              geodesik WGS84), lalu klik dua kali atau tekan <strong>Selesai</strong>.
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. CLIP / POTONG (VEKTOR & RASTER + ZONAL STATS + GEOTIFF) -->
+        <div class="gis-tabpanel" role="tabpanel" aria-labelledby="tab-gis-clip" data-gis-panel="clip" hidden>
+          <div class="gis-tabpanel-inner">
+            <div class="gis-field">
+              <label for="gis-clip-input">1. Layer Input (Raster Bahaya / Vektor)</label>
+              <select id="gis-clip-input"></select>
+            </div>
+
+            <div class="gis-field">
+              <label>2. Sumber Poligon Pemotong</label>
+              <div class="gis-radio-group">
+                <label class="gis-radio-opt">
+                  <input type="radio" name="gis-clip-mask-mode" value="draw" checked>
+                  <span>Gambar poligon langsung di peta</span>
+                </label>
+                <label class="gis-radio-opt">
+                  <input type="radio" name="gis-clip-mask-mode" value="admin">
+                  <span>Pilih Wilayah Administrasi (Kab/Kec/Desa)</span>
+                </label>
+                <label class="gis-radio-opt">
+                  <input type="radio" name="gis-clip-mask-mode" value="layer">
+                  <span>Pilih Layer Poligon (Upload / Hasil)</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Mask Mode A: Draw on map -->
+            <div id="gis-clip-mode-draw" class="gis-tabpanel-inner" style="gap: 6px;">
+              <div class="gis-btn-row">
+                <button type="button" class="gis-btn" id="gis-btn-clip-start-draw">
+                  <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Mulai Gambar Poligon
+                </button>
+                <button type="button" class="gis-btn" id="gis-btn-clip-undo-draw" disabled>
+                  <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Undo
+                </button>
+              </div>
+              <div class="gis-btn-row">
+                <button type="button" class="gis-btn gis-btn-primary" id="gis-btn-clip-finish-draw" disabled>
+                  <i class="fa-solid fa-check" aria-hidden="true"></i> Selesai Gambar
+                </button>
+                <button type="button" class="gis-btn" id="gis-btn-clip-clear-draw">
+                  <i class="fa-solid fa-eraser" aria-hidden="true"></i> Hapus Poligon
+                </button>
+              </div>
+              <div class="gis-empty-hint" id="gis-clip-draw-status">
+                Klik "Mulai Gambar Poligon" lalu klik titik-titik batas area di peta.
+              </div>
+            </div>
+
+            <!-- Mask Mode B: Admin boundary unit -->
+            <div id="gis-clip-mode-admin" class="gis-tabpanel-inner" style="gap: 6px;" hidden>
+              <div class="gis-field">
+                <label for="gis-clip-admin-tier">Tingkat Wilayah</label>
+                <select id="gis-clip-admin-tier">
+                  <option value="kab">Kabupaten / Kota</option>
+                  <option value="kec" selected>Kecamatan</option>
+                  <option value="desa">Desa / Kelurahan / Nagari</option>
+                </select>
+              </div>
+              <div class="gis-field">
+                <label for="gis-clip-admin-search">Cari Nama Wilayah</label>
+                <input type="text" id="gis-clip-admin-search" placeholder="Ketik mis. Pauh, Padang, Lubuk Basung...">
+              </div>
+              <div class="gis-field">
+                <label for="gis-clip-admin-unit">Wilayah Terpilih</label>
+                <select id="gis-clip-admin-unit"></select>
+              </div>
+            </div>
+
+            <!-- Mask Mode C: Polygon layer -->
+            <div id="gis-clip-mode-layer" class="gis-field" hidden>
+              <label for="gis-clip-mask-layer">Layer Poligon Pemotong</label>
+              <select id="gis-clip-mask-layer"></select>
+            </div>
+
+            <button type="button" class="gis-btn gis-btn-primary gis-btn-block" id="gis-btn-run-clip">
+              <i class="fa-solid fa-crop-simple" aria-hidden="true"></i> Jalankan Clip
+            </button>
+
+            <div id="gis-clip-result-box"></div>
+          </div>
+        </div>
+
+        <!-- 5. OVERLAY POLIGON -->
+        <div class="gis-tabpanel" role="tabpanel" aria-labelledby="tab-gis-overlay" data-gis-panel="overlay" hidden>
+          <div class="gis-tabpanel-inner">
+            <div class="gis-field">
+              <label for="gis-overlay-a">Layer A (Poligon)</label>
+              <select id="gis-overlay-a"></select>
+            </div>
+            <div class="gis-field">
+              <label for="gis-overlay-b">Layer B (Poligon)</label>
+              <select id="gis-overlay-b"></select>
+            </div>
+            <div class="gis-field">
+              <label for="gis-overlay-op">Operasi Topologi</label>
+              <select id="gis-overlay-op">
+                <option value="intersection">Intersection (A &cap; B &mdash; Irisan)</option>
+                <option value="union">Union (A &cup; B &mdash; Gabungan)</option>
+                <option value="difference">Difference (A &minus; B &mdash; Selisih)</option>
+              </select>
+            </div>
+            <button type="button" class="gis-btn gis-btn-primary gis-btn-block" id="gis-btn-run-overlay">
+              <i class="fa-solid fa-object-group" aria-hidden="true"></i> Jalankan Overlay
+            </button>
+            <div class="gis-empty-hint">
+              Menghasilkan layer poligon baru menggunakan Turf.js (client-side) dan langsung membuka Tabel Atribut.
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. HITUNG GEOMETRI -->
+        <div class="gis-tabpanel" role="tabpanel" aria-labelledby="tab-gis-geometry" data-gis-panel="geometry" hidden>
+          <div class="gis-tabpanel-inner">
+            <div class="gis-field">
+              <label for="gis-geom-layer">Layer Vektor</label>
+              <select id="gis-geom-layer"></select>
+            </div>
+            <button type="button" class="gis-btn gis-btn-primary gis-btn-block" id="gis-btn-run-geom">
+              <i class="fa-solid fa-calculator" aria-hidden="true"></i> Hitung Luas / Panjang / Koordinat
+            </button>
+            <div id="gis-geom-summary"></div>
+            <div class="gis-empty-hint">
+              Menambahkan kolom geodesik WGS84: <code>area_m2 / area_ha / area_km2</code> (poligon),
+              <code>length_m / length_km</code> (garis), atau <code>lon / lat</code> (titik) lalu membuka Tabel Atribut.
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. QUERY ATRIBUT -->
+        <div class="gis-tabpanel" role="tabpanel" aria-labelledby="tab-gis-query" data-gis-panel="query" hidden>
+          <div class="gis-tabpanel-inner">
+            <div class="gis-field">
+              <label for="gis-query-layer">Layer Vektor</label>
+              <select id="gis-query-layer"></select>
+            </div>
+            <div class="gis-field">
+              <label for="gis-query-field">Field / Kolom</label>
+              <select id="gis-query-field">
+                <option value="">-- Pilih field --</option>
+              </select>
+            </div>
+            <div class="gis-field">
+              <label for="gis-query-op">Operator</label>
+              <select id="gis-query-op">
+                <option value="contains">contains (mengandung teks)</option>
+                <option value="=">= (sama dengan)</option>
+                <option value="!=">!= (tidak sama)</option>
+                <option value=">">&gt; (lebih besar)</option>
+                <option value=">=">&gt;= (lebih besar/sama)</option>
+                <option value="<">&lt; (lebih kecil)</option>
+                <option value="<=">&lt;= (lebih kecil/sama)</option>
+              </select>
+            </div>
+            <div class="gis-field">
+              <label for="gis-query-val">Nilai Pencarian</label>
+              <input type="text" id="gis-query-val" placeholder="Contoh: Padang, 150, Tinggi...">
+            </div>
+            <div class="gis-btn-row">
+              <button type="button" class="gis-btn gis-btn-primary" id="gis-btn-run-query">
+                <i class="fa-solid fa-play" aria-hidden="true"></i> Jalankan Query
+              </button>
+              <button type="button" class="gis-btn" id="gis-btn-query-save" disabled>
+                <i class="fa-solid fa-layer-group" aria-hidden="true"></i> Simpan Layer
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8. EKSPOR MULTI-FORMAT -->
+        <div class="gis-tabpanel" role="tabpanel" aria-labelledby="tab-gis-export" data-gis-panel="export" hidden>
+          <div class="gis-tabpanel-inner">
+            <div class="gis-field">
+              <label for="gis-export-layer">Pilih Layer</label>
+              <select id="gis-export-layer"></select>
+            </div>
+            <div class="gis-field">
+              <label for="gis-export-format">Format Keluaran</label>
+              <select id="gis-export-format"></select>
+            </div>
+            <button type="button" class="gis-btn gis-btn-primary gis-btn-block" id="gis-btn-run-export">
+              <i class="fa-solid fa-download" aria-hidden="true"></i> Download File
+            </button>
+            <div class="gis-empty-hint">
+              Semua ekspor diproses 100% di browser tanpa server. Untuk mengekspor sebagian peta banjir sebagai GeoTIFF,
+              jalankan tab <strong>Clip</strong> terlebih dahulu.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Responsive Attribute Table Drawer -->
+    <section class="gis-attr-panel" id="gis-attr-panel" aria-label="Tabel Atribut GIS" hidden>
+      <div class="gis-attr-head">
+        <div class="gis-attr-head-left">
+          <i class="fa-solid fa-table" style="color: #38bdf8;" aria-hidden="true"></i>
+          <span id="gis-attr-title-text">Tabel Atribut</span>
+          <span class="badge-filter-status" id="gis-attr-count">0 fitur</span>
+        </div>
+        <div class="gis-attr-head-actions">
+          <button type="button" class="gis-btn" id="gis-attr-export-csv" style="flex:none;min-width:auto;padding:4px 9px;">
+            <i class="fa-solid fa-file-csv" aria-hidden="true"></i> CSV
+          </button>
+          <button type="button" class="gis-btn" id="gis-attr-export-gj" style="flex:none;min-width:auto;padding:4px 9px;">
+            <i class="fa-solid fa-code" aria-hidden="true"></i> GeoJSON
+          </button>
+          <button type="button" class="gis-wb-close" id="gis-attr-close" title="Tutup Tabel Atribut" aria-label="Tutup tabel atribut">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+      <div class="gis-table-wrapper" tabindex="0" role="region" aria-labelledby="gis-attr-caption">
+        <table class="gis-attr-table">
+          <caption id="gis-attr-caption">Tabel Atribut Layer</caption>
+          <thead id="gis-attr-thead"></thead>
+          <tbody id="gis-attr-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Accessible Toast Notification Stack (Modern Web Guidance popover="manual" + ARIA live region) -->
+    <div id="gis-toast-stack" class="gis-toast-stack" popover="manual" role="region" aria-label="Notifikasi GIS"></div>
+    <div id="gis-live-region" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Side Drawer with Photo Cards (Hidden by default) -->
+    <aside class="side-drawer collapsed" id="side-drawer">
+      <div class="drawer-header">
+        <div class="drawer-header-top">
+          <h2 style="font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 7px;">
+            <i class="fa-solid fa-camera-retro" style="color: #38bdf8;"></i>
+            <span>Titik Survei &amp; Foto</span>
+          </h2>
+          <span id="drawer-count-badge" class="badge-live">0 Titik</span>
+        </div>
+        <div class="drawer-header-sub">
+          <span style="font-size: 10px; color: var(--text-muted);">Klik baris untuk buka foto &amp; zoom</span>
+          <button id="btn-toggle-expand-all" type="button"
+            style="background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border-color); color: var(--text-muted); padding: 3px 8px; border-radius: 6px; font-size: 10px; font-family: inherit; cursor: pointer; display: flex; align-items: center; gap: 4px; flex-shrink: 0;"
+            title="Buka / Ciutkan Semua Kartu Foto">
+            <i class="fa-solid fa-up-down"></i> <span id="toggle-expand-text">Buka Semua</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="drawer-search">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="search-input"
+            placeholder="Cari ID (SB-AGM-001), Nagari, Kecamatan, Kab/Kota, Sumber Aliran...">
+        </div>
+      </div>
+
+      <div class="drawer-content" id="drawer-card-list">
+        <!-- Rendered dynamically by JavaScript -->
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- Full-Screen Native <dialog> Lightbox Modal for HD Photos -->
+  <dialog class="lightbox-modal" id="lightbox-modal" closedby="any" aria-labelledby="lightbox-heading">
+    <div class="lightbox-shell">
+      <div class="lightbox-topbar">
+        <div class="lightbox-title">
+          <h3 id="lightbox-heading">Foto Lapangan</h3>
+          <p id="lightbox-sub">-</p>
+        </div>
+        <div class="lightbox-controls">
+          <button class="lightbox-btn" id="lightbox-zoom-in" type="button" title="Perbesar" aria-label="Perbesar">
+            <i class="fa-solid fa-magnifying-glass-plus"></i>
+          </button>
+          <button class="lightbox-btn" id="lightbox-zoom-out" type="button" title="Perkecil" aria-label="Perkecil">
+            <i class="fa-solid fa-magnifying-glass-minus"></i>
+          </button>
+          <button class="lightbox-btn" id="lightbox-rotate" type="button" title="Putar 90 derajat"
+            aria-label="Putar foto">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+          <a class="lightbox-btn" id="lightbox-download" download title="Download Foto HD" aria-label="Download foto">
+            <i class="fa-solid fa-download"></i>
+          </a>
+          <button class="lightbox-btn" id="lightbox-close" type="button" title="Tutup (Esc)"
+            aria-label="Tutup lightbox">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <button class="lightbox-nav-btn lightbox-nav-prev" id="lightbox-prev" type="button" title="Foto Sebelumnya"
+        aria-label="Foto sebelumnya">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+
+      <div class="lightbox-img-wrapper" id="lightbox-wrapper">
+        <img id="lightbox-img" src="" alt="Foto Lapangan High-Res">
+      </div>
+
+      <button class="lightbox-nav-btn lightbox-nav-next" id="lightbox-next" type="button" title="Foto Selanjutnya"
+        aria-label="Foto selanjutnya">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+
+      <div class="lightbox-footer">
+        <span><i class="fa-solid fa-location-dot" style="color: #38bdf8;"></i> <span id="lightbox-loc">-</span></span>
+        <span><i class="fa-solid fa-water" style="color: #ea4335;"></i> Kedalaman: <strong
+            id="lightbox-depth">-</strong></span>
+        <span><i class="fa-solid fa-wind" style="color: #fbbc05;"></i> <span id="lightbox-flow">-</span></span>
+        <span><i class="fa-solid fa-calendar-days" style="color: #a855f7;"></i> <span id="lightbox-date">-</span></span>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px;">
+          <i class="fa-solid fa-location-crosshairs" style="color: #34d399;"></i> <span id="lightbox-coords">-</span>
+        </span>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Libraries -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <!-- Client-Side GIS Libraries (100% Static / Browser-Side Processing) -->
+  <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7.2.0/turf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/shpjs@6.1.0/dist/shp.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script>
+  <script src="https://unpkg.com/@mapbox/shp-write@0.4.3/shpwrite.js"></script>
+
+  <!-- DATA_SCRIPTS_START -->
+  <script src="survey_data.js?v=2.0"></script>
+  <script src="admin_kabupaten.js?v=2.0"></script>
+  <script src="admin_kecamatan.js?v=2.0"></script>
+  <script src="admin_desakel.js?v=2.0"></script>
+  <script src="flood_layers_manifest.js?v=2.0"></script>
+  <!-- DATA_SCRIPTS_END -->
+
+  <!-- GIS_TOOLS_SCRIPT_START -->
+  <script src="gis_tools.js?v=1.0"></script>
+  <!-- GIS_TOOLS_SCRIPT_END -->
+
+  <script>
+    // --- Application State ---
+    let map;
+    let markersLayer;
+    let boundaryCanvasRenderer;
+    let adminKabLayer = null;
+    let adminKecLayer = null;
+    let adminDesaLayer = null;
+
+    // Flood Hazard Model Layer State (Kelas Bahaya Banjir RP100 All Sumbar ON by default)
+    let floodOverlayGroup = null;
+    let activeFloodLayer = 'classes'; // null | 'depth' | 'index' | 'classes'
+    let activeFloodRegion = 'all'; // 'all' | '<Kab_Slug>'
+    let activeFloodRp = 'rp100';
+    let floodOpacity = 0.75;
+
+    // Survey Filter State (OFF by default on load; click any sublayer chip to show points)
+    let activeCategory = null;
+    let activeKab = 'all';
+    let searchQuery = '';
+    let isAllExpanded = false;
+
+    // Separate marker registry so SURVEY_GEOJSON stays clean & JSON-serializable for Export
+    const markerByFid = new Map();
+    let currentVisibleFeatures = [];
+    let currentLightboxIndex = -1;
+    let allPhotosForLightbox = [];
+    let zoomLevelImg = 1;
+    let rotationImg = 0;
+
+    // Safe HTML escaper for untrusted field-survey text
+    function escapeHtml(val) {
+      if (val === null || val === undefined) return '';
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Accessible role="switch" enhancement on browsers without native <input switch>
+    function enhanceSwitchAccessibility() {
+      if (!('switch' in HTMLInputElement.prototype)) {
+        document.querySelectorAll('input[type="checkbox"][switch]').forEach(el => {
+          el.setAttribute('role', 'switch');
+        });
+      }
+    }
+
+    // Basemap layers (includes BIG Rupabumi Indonesia cached MapServer tiles)
+    const basemaps = {
+      'google-hybrid': L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+        maxZoom: 22,
+        attribution: '&copy; Google Hybrid Maps'
+      }),
+      'rbi-big': L.tileLayer(
+        'https://geoservices.big.go.id/rbi/rest/services/BASEMAP/Rupabumi_Indonesia/MapServer/tile/{z}/{y}/{x}',
+        {
+          maxNativeZoom: 18,
+          maxZoom: 21,
+          attribution: '&copy; Badan Informasi Geospasial (BIG) &mdash; Peta Rupabumi Indonesia'
+        }
+      ),
+      'google-sat': L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+        maxZoom: 22,
+        attribution: '&copy; Google Satellite'
+      }),
+      'google-streets': L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+        maxZoom: 22,
+        attribution: '&copy; Google Road Maps'
+      }),
+      'esri-sat': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: '&copy; Esri World Imagery'
+      }),
+      'osm': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+      }),
+      'carto-dark': L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        maxZoom: 20,
+        attribution: '&copy; OpenStreetMap &copy; CARTO'
+      })
+    };
+
+    let activeBasemap = basemaps['google-hybrid'];
+
+    // Populate Survey Filter UI and Flood Hazard Layer UI from metadata
+    function initMetadataUI() {
+      const meta = SURVEY_GEOJSON.metadata;
+
+      document.getElementById('header-subtitle').textContent =
+        `16 Kabupaten/Kota di Provinsi Sumatera Barat (sesuai Renduk Kementerian PPN/Bappenas dan Satgas PRRP
+          Sumatera)`;
+
+      // Populate Survey Kabupaten/Kota select
+      const kabSelect = document.getElementById('kab-select');
+      kabSelect.innerHTML = `<option value="all">Semua Kab/Kota (${meta.kab_kota_count} wilayah &bull; ${meta.total_points})</option>`;
+      meta.kab_kota_list.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.name;
+        opt.textContent = `${item.name} (${item.count})`;
+        kabSelect.appendChild(opt);
+      });
+
+      renderCategoryFilterChips();
+      initFloodModelUI();
+      initBoundaryCountsUI();
+    }
+
+    // Populate Boundary Feature Count Hints
+    function initBoundaryCountsUI() {
+      if (typeof ADMIN_KABUPATEN_GEOJSON !== 'undefined' && ADMIN_KABUPATEN_GEOJSON) {
+        document.getElementById('count-admin-kab').textContent = `(${ADMIN_KABUPATEN_GEOJSON.features.length})`;
+      }
+      if (typeof ADMIN_KECAMATAN_GEOJSON !== 'undefined' && ADMIN_KECAMATAN_GEOJSON) {
+        document.getElementById('count-admin-kec').textContent = `(${ADMIN_KECAMATAN_GEOJSON.features.length})`;
+      }
+      if (typeof ADMIN_DESAKEL_GEOJSON !== 'undefined' && ADMIN_DESAKEL_GEOJSON) {
+        document.getElementById('count-admin-desa').textContent = `(${ADMIN_DESAKEL_GEOJSON.features.length})`;
+      }
+    }
+
+    // Populate Flood Hazard Model Layer Dropdowns from FLOOD_LAYERS_MANIFEST
+    function initFloodModelUI() {
+      const kabSelect = document.getElementById('flood-kab-select');
+      const rpSelect = document.getElementById('flood-rp-select');
+
+      if (typeof FLOOD_LAYERS_MANIFEST === 'undefined' || !FLOOD_LAYERS_MANIFEST) {
+        kabSelect.innerHTML = '<option value="all">Data layer belum tersedia</option>';
+        rpSelect.innerHTML = '<option value="rp100">100 Years Return Period</option>';
+        return;
+      }
+
+      const kabList = FLOOD_LAYERS_MANIFEST.kab_kota_list || [];
+      kabSelect.innerHTML = `<option value="all">Semua Sumatera Barat (${kabList.length} Kab/Kota)</option>`;
+      kabList.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.slug;
+        opt.textContent = item.name;
+        kabSelect.appendChild(opt);
+      });
+
+      rpSelect.innerHTML = '';
+      const rps = FLOOD_LAYERS_MANIFEST.return_periods || [];
+      let defaultRp = 'rp100';
+      rps.forEach(rp => {
+        const opt = document.createElement('option');
+        opt.value = rp.key;
+        if (rp.available) {
+          opt.textContent = rp.label;
+          defaultRp = rp.key;
+        } else {
+          opt.textContent = `${rp.label} (coming soon)`;
+          opt.disabled = true;
+        }
+        rpSelect.appendChild(opt);
+      });
+      activeFloodRp = defaultRp;
+      rpSelect.value = activeFloodRp;
+    }
+
+    // Re-render flooded category filter chips with live counts for the selected Kabupaten/Kota
+    function renderCategoryFilterChips() {
+      const listEl = document.getElementById('category-filter-list');
+      const meta = SURVEY_GEOJSON.metadata;
+
+      const regionFeats = SURVEY_GEOJSON.features.filter(f =>
+        f.properties.is_flooded !== false &&
+        (activeKab === 'all' || f.properties.kab_kota === activeKab)
+      );
+      const countByCat = {};
+      regionFeats.forEach(f => {
+        const k = f.properties.category;
+        countByCat[k] = (countByCat[k] || 0) + 1;
+      });
+
+      listEl.innerHTML = '';
+
+      // "All" chip (click again when active to hide survey layer)
+      const allActive = activeCategory === 'all';
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = `filter-chip${allActive ? ' active' : ''}`;
+      allBtn.dataset.filter = 'all';
+      allBtn.setAttribute('aria-pressed', allActive ? 'true' : 'false');
+      allBtn.title = allActive
+        ? 'Klik lagi untuk menyembunyikan titik survei'
+        : 'Tampilkan semua titik survei banjir';
+      allBtn.innerHTML = `
+        <span class="filter-chip-left">
+          <i class="fa-solid fa-layer-group" style="font-size: 10px; color: #38bdf8;"></i>
+          <span>Semua Titik Banjir</span>
+        </span>
+        <span class="filter-count">${regionFeats.length}</span>
+      `;
+      listEl.appendChild(allBtn);
+
+      meta.categories.forEach(cat => {
+        const cnt = countByCat[cat.key] || 0;
+        const isActive = activeCategory === cat.key;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `filter-chip${isActive ? ' active' : ''}`;
+        btn.dataset.filter = cat.key;
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        btn.title = isActive
+          ? 'Klik lagi untuk menyembunyikan titik survei'
+          : (cat.description || cat.label);
+        btn.innerHTML = `
+          <span class="filter-chip-left">
+            <span class="dot" style="background: ${escapeHtml(cat.color)};"></span>
+            <span>${escapeHtml(cat.label)}</span>
+          </span>
+          <span class="filter-count">${cnt}</span>
+        `;
+        listEl.appendChild(btn);
+      });
+    }
+
+    function updateSurveyFilterBadge() {
+      const badge = document.getElementById('filter-status-badge');
+      if (!badge) return;
+      if (activeCategory === null) {
+        badge.textContent = 'Off';
+        badge.classList.add('is-off');
+      } else {
+        badge.textContent = activeCategory === 'all' ? 'Semua' : activeCategory;
+        badge.classList.remove('is-off');
+      }
+    }
+
+    // Lazy-build Administrative Boundary Layers (Kabupaten auto-enabled on load; Kecamatan & Desa/Kelurahan OFF)
+    function getOrCreateAdminLayer(tier) {
+      if (tier === 'kab') {
+        if (!adminKabLayer && typeof ADMIN_KABUPATEN_GEOJSON !== 'undefined' && ADMIN_KABUPATEN_GEOJSON) {
+          adminKabLayer = L.geoJSON(ADMIN_KABUPATEN_GEOJSON, {
+            pane: 'boundaryPane',
+            renderer: boundaryCanvasRenderer,
+            style: {
+              color: '#38bdf8',
+              weight: 2.0,
+              dashArray: '5, 4',
+              fillColor: '#0284c7',
+              fillOpacity: 0.04
+            },
+            onEachFeature: (feature, layer) => {
+              const p = feature.properties || {};
+              const name = p.WADMKK || p.NAMOBJ || 'Kab/Kota';
+              const area = p.LUASWH ? ` (${Number(p.LUASWH).toFixed(0)} km&sup2;)` : '';
+              layer.bindTooltip(`<strong>${escapeHtml(name)}</strong>${area}`, {
+                sticky: true,
+                className: 'admin-tooltip'
+              });
+            }
+          });
+        }
+        return adminKabLayer;
+      }
+
+      if (tier === 'kec') {
+        if (!adminKecLayer && typeof ADMIN_KECAMATAN_GEOJSON !== 'undefined' && ADMIN_KECAMATAN_GEOJSON) {
+          adminKecLayer = L.geoJSON(ADMIN_KECAMATAN_GEOJSON, {
+            pane: 'boundaryPane',
+            renderer: boundaryCanvasRenderer,
+            style: {
+              color: '#fbbf24',
+              weight: 1.25,
+              dashArray: '3, 3',
+              fillColor: '#f59e0b',
+              fillOpacity: 0.025
+            },
+            onEachFeature: (feature, layer) => {
+              const p = feature.properties || {};
+              const kec = p.WADMKC || 'Kecamatan';
+              const kab = p.WADMKK ? `, ${p.WADMKK}` : '';
+              layer.bindTooltip(`<strong>Kec. ${escapeHtml(kec)}</strong>${escapeHtml(kab)}`, {
+                sticky: true,
+                className: 'admin-tooltip'
+              });
+            }
+          });
+        }
+        return adminKecLayer;
+      }
+
+      if (tier === 'desa') {
+        if (!adminDesaLayer && typeof ADMIN_DESAKEL_GEOJSON !== 'undefined' && ADMIN_DESAKEL_GEOJSON) {
+          adminDesaLayer = L.geoJSON(ADMIN_DESAKEL_GEOJSON, {
+            pane: 'boundaryPane',
+            renderer: boundaryCanvasRenderer,
+            style: {
+              color: '#34d399',
+              weight: 0.9,
+              fillColor: '#10b981',
+              fillOpacity: 0.02
+            },
+            onEachFeature: (feature, layer) => {
+              const p = feature.properties || {};
+              const desa = p.WADMKD || p.NAMOBJ || 'Desa/Kelurahan';
+              const kec = p.WADMKC ? `Kec. ${p.WADMKC}` : '';
+              const kab = p.WADMKK || '';
+              const sub = [kec, kab].filter(Boolean).join(', ');
+              layer.bindTooltip(`<strong>${escapeHtml(desa)}</strong>${sub ? '<br>' + escapeHtml(sub) : ''}`, {
+                sticky: true,
+                className: 'admin-tooltip'
+              });
+            }
+          });
+        }
+        return adminDesaLayer;
+      }
+
+      return null;
+    }
+
+    function updateBoundaryStatusBadge() {
+      const activeCount = [
+        document.getElementById('toggle-admin-kab').checked,
+        document.getElementById('toggle-admin-kec').checked,
+        document.getElementById('toggle-admin-desa').checked
+      ].filter(Boolean).length;
+      const badge = document.getElementById('boundary-status-badge');
+      badge.textContent = `${activeCount}/3`;
+      badge.classList.toggle('is-off', activeCount === 0);
+    }
+
+    // Render Selected Modeled Flood Hazard Raster Layer(s)
+    function updateFloodHazardLayer(shouldFitBounds = false) {
+      if (!floodOverlayGroup) return;
+      floodOverlayGroup.clearLayers();
+
+      const badge = document.getElementById('flood-status-badge');
+      if (!activeFloodLayer || typeof FLOOD_LAYERS_MANIFEST === 'undefined' || !FLOOD_LAYERS_MANIFEST) {
+        badge.textContent = 'Off';
+        badge.classList.add('is-off');
+        return;
+      }
+
+      const rpLayers = (FLOOD_LAYERS_MANIFEST.layers || {})[activeFloodRp];
+      const layerMap = rpLayers ? rpLayers[activeFloodLayer] : null;
+      if (!layerMap) {
+        badge.textContent = 'N/A';
+        badge.classList.add('is-off');
+        return;
+      }
+
+      const shortNames = {
+        depth: 'Genangan',
+        index: 'Indeks',
+        classes: 'Kelas'
+      };
+      badge.textContent = `${activeFloodRp.toUpperCase()} • ${shortNames[activeFloodLayer] || activeFloodLayer}`;
+      badge.classList.remove('is-off');
+
+      const entries = activeFloodRegion === 'all'
+        ? Object.values(layerMap)
+        : (layerMap[activeFloodRegion] ? [layerMap[activeFloodRegion]] : []);
+
+      const extraClass = activeFloodLayer === 'classes' ? 'flood-overlay-classes' : '';
+      entries.forEach(item => {
+        const overlay = L.imageOverlay(item.path, item.bounds, {
+          opacity: floodOpacity,
+          pane: 'floodPane',
+          interactive: false,
+          className: extraClass
+        });
+        floodOverlayGroup.addLayer(overlay);
+      });
+
+      if (shouldFitBounds) {
+        zoomToFloodRegion();
+      }
+    }
+
+    function zoomToFloodRegion() {
+      if (typeof FLOOD_LAYERS_MANIFEST === 'undefined' || !FLOOD_LAYERS_MANIFEST) return;
+      if (activeFloodRegion === 'all') {
+        if (FLOOD_LAYERS_MANIFEST.all_bounds) {
+          map.fitBounds(FLOOD_LAYERS_MANIFEST.all_bounds, { padding: [36, 36] });
+        }
+        return;
+      }
+      const match = (FLOOD_LAYERS_MANIFEST.kab_kota_list || []).find(k => k.slug === activeFloodRegion);
+      if (match && match.bounds) {
+        map.fitBounds(match.bounds, { padding: [45, 45], maxZoom: 14 });
+      }
+    }
+
+    // Initialize Leaflet Map
+    function initMap() {
+      if (typeof SURVEY_GEOJSON === 'undefined') {
+        alert('File survey_data.js tidak ditemukan. Jalankan build_webgis.py terlebih dahulu.');
+        return;
+      }
+
+      enhanceSwitchAccessibility();
+      initMetadataUI();
+
+      // Center over Sumatera Barat
+      map = L.map('map', {
+        center: [-0.95, 100.35],
+        zoom: 8,
+        zoomControl: false,
+        layers: [activeBasemap]
+      });
+
+      // Custom map panes guarantee exact cartographic Z-order:
+      // Basemap (200) < Flood Raster (350) < Admin Boundaries (420) < Survey Markers (600)
+      map.createPane('floodPane');
+      map.getPane('floodPane').style.zIndex = 350;
+      map.getPane('floodPane').style.pointerEvents = 'none';
+
+      map.createPane('boundaryPane');
+      map.getPane('boundaryPane').style.zIndex = 420;
+
+      boundaryCanvasRenderer = L.canvas({ padding: 0.5, pane: 'boundaryPane' });
+      floodOverlayGroup = L.layerGroup().addTo(map);
+
+      L.control.zoom({ position: 'topright' }).addTo(map);
+      L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(map);
+
+      // Marker Cluster Group
+      markersLayer = L.markerClusterGroup({
+        maxClusterRadius: 42,
+        spiderfyOnMaxZoom: true,
+        showCoverageOnHover: false,
+        zoomToBoundsOnClick: true,
+        iconCreateFunction: (cluster) => {
+          const count = cluster.getChildCount();
+          const size = count >= 50 ? 42 : count >= 15 ? 38 : 34;
+          return L.divIcon({
+            html: `<div style="background: rgba(15, 23, 42, 0.9); border: 2px solid #38bdf8; color: #fff; width: ${size}px; height: ${size}px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-family: 'JetBrains Mono', monospace; font-size: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.65);">${count}</div>`,
+            className: 'cluster-icon',
+            iconSize: L.point(size, size)
+          });
+        }
+      });
+
+      map.addLayer(markersLayer);
+
+      // Default Layer 1: Kelas Bahaya Banjir (Semua Sumatera Barat, RP100) ON
+      activeFloodRegion = 'all';
+      activeFloodLayer = 'classes';
+      document.getElementById('flood-kab-select').value = activeFloodRegion;
+      document.querySelectorAll('.flood-layer-switch').forEach(sw => {
+        sw.checked = sw.dataset.floodLayer === activeFloodLayer;
+      });
+      updateFloodHazardLayer(false);
+
+      // Default Layer 2: Batas Kabupaten/Kota ON (Kecamatan & Desa/Kelurahan OFF)
+      document.getElementById('toggle-admin-kab').checked = true;
+      document.getElementById('toggle-admin-kec').checked = false;
+      document.getElementById('toggle-admin-desa').checked = false;
+      const defaultKabLayer = getOrCreateAdminLayer('kab');
+      if (defaultKabLayer) {
+        map.addLayer(defaultKabLayer);
+      }
+      updateBoundaryStatusBadge();
+
+      // Default Layer 3: Survei Validasi Lapangan OFF on load; fit view to Sumatera Barat
+      activeCategory = null;
+      updateSurveyFilterBadge();
+      renderSurveyPoints();
+      fitMapToFeatures(false);
+
+      // Initialize Client-Side GIS Workbench Tools
+      if (window.SumbarGISTools && typeof window.SumbarGISTools.init === 'function') {
+        window.SumbarGISTools.init({
+          map,
+          getActiveFloodRp: () => activeFloodRp
+        });
+      }
+    }
+
+    // Custom Marker Pin Icon
+    function createMarkerIcon(color, faIcon) {
+      return L.divIcon({
+        className: 'custom-survey-marker',
+        iconSize: [30, 30],
+        iconAnchor: [15, 29],
+        popupAnchor: [0, -27],
+        html: `
+          <div class="marker-pulse"></div>
+          <div class="marker-pin" style="background: ${escapeHtml(color)};">
+            <i class="fa-solid ${escapeHtml(faIcon)}"></i>
+          </div>
+        `
+      });
+    }
+
+    // Build Popup HTML safely (excludes surveyor name, informant name, and extra notes; keeps Jabatan Informan)
+    function createPopupContent(p) {
+      const primaryPhoto = (p.photos && p.photos.length > 0) ? p.photos[0] : null;
+      const locStr = `${p.desa_kel}, Kec. ${p.kecamatan}, ${p.kab_kota}`;
+
+      let photoHtml = '';
+      if (primaryPhoto) {
+        photoHtml = `
+          <div class="popup-photo-container" data-open-photo="${escapeHtml(primaryPhoto.id)}">
+            <img src="${escapeHtml(primaryPhoto.thumb)}" alt="Foto ${escapeHtml(p.point_uid)}" loading="lazy">
+            <div class="popup-photo-overlay">
+              <i class="fa-solid fa-camera"></i> ${p.photo_count} Foto
+            </div>
+            <div class="popup-zoom-hint">
+              <i class="fa-solid fa-expand"></i> Klik perbesar
+            </div>
+          </div>
+        `;
+      } else {
+        const missingMsg = p.photo_status === 'missing_file'
+          ? 'File foto belum tersedia'
+          : 'Tidak ada foto terlampir';
+        photoHtml = `
+          <div class="popup-photo-container" style="display:flex; flex-direction:column; align-items:center; justify-content:center; color: #94a3b8; background: #0f172a; cursor: default;">
+            <i class="fa-solid fa-image-slash" style="font-size: 26px; margin-bottom: 6px;"></i>
+            <span style="font-size: 11px;">${escapeHtml(missingMsg)}</span>
+          </div>
+        `;
+      }
+
+      const informantRole = p.interviewee_role || '-';
+
+      return `
+        <div class="popup-container">
+          ${photoHtml}
+          <div class="popup-details">
+            <div class="popup-header-row">
+              <div class="popup-title">${escapeHtml(p.point_uid)}</div>
+              <div class="popup-date"><i class="fa-regular fa-calendar"></i> ${escapeHtml(p.event_date)}</div>
+            </div>
+
+            <div class="popup-location">
+              <i class="fa-solid fa-location-dot" style="color: #38bdf8;"></i>
+              <span>${escapeHtml(locStr)}</span>
+            </div>
+
+            <div class="popup-grid">
+              <div class="grid-cell">
+                <span class="grid-label">Kedalaman Banjir:</span>
+                <span class="grid-val" style="color: ${escapeHtml(p.color)};">${escapeHtml(p.depth_label)}</span>
+              </div>
+              <div class="grid-cell">
+                <span class="grid-label">Durasi Genangan:</span>
+                <span class="grid-val">${escapeHtml(p.duration_label)}</span>
+              </div>
+              <div class="grid-cell full-span">
+                <span class="grid-label">Sumber Aliran / Mekanisme:</span>
+                <span class="grid-val">${escapeHtml(p.flow_source)}</span>
+              </div>
+              <div class="grid-cell full-span">
+                <span class="grid-label">Tanda Air (HWM):</span>
+                <span class="grid-val">${escapeHtml(p.hwm_type)}</span>
+              </div>
+              <div class="grid-cell">
+                <span class="grid-label">Tutupan Lahan:</span>
+                <span class="grid-val">${escapeHtml(p.land_cover)}</span>
+              </div>
+              <div class="grid-cell">
+                <span class="grid-label">Jabatan Informan:</span>
+                <span class="grid-val">${escapeHtml(informantRole)}</span>
+              </div>
+            </div>
+
+            <div class="popup-coords">
+              <span><i class="fa-solid fa-location-crosshairs"></i> ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</span>
+              <button type="button" class="popup-copy-btn" data-copy-coords="${p.lat}, ${p.lon}">
+                <i class="fa-regular fa-copy"></i> Salin
+              </button>
+            </div>
+
+            <div class="popup-actions">
+              ${primaryPhoto ? `
+                <button type="button" class="popup-btn" data-open-photo="${escapeHtml(primaryPhoto.id)}">
+                  <i class="fa-solid fa-expand"></i> Buka Foto HD
+                </button>
+              ` : ''}
+              <a class="popup-btn" href="https://www.google.com/maps?q=${p.lat},${p.lon}" target="_blank" rel="noopener noreferrer">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> Google Maps
+              </a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Render Flooded Survey Points to Map & Side Drawer
+    function renderSurveyPoints() {
+      markersLayer.clearLayers();
+      markerByFid.clear();
+      currentVisibleFeatures = [];
+
+      const cardContainer = document.getElementById('drawer-card-list');
+      cardContainer.innerHTML = '';
+      const frag = document.createDocumentFragment();
+
+      if (activeCategory === null) {
+        const empty = document.createElement('div');
+        empty.className = 'drawer-empty';
+        empty.innerHTML = `
+          <i class="fa-solid fa-eye-slash" style="font-size: 26px; color: #64748b;"></i>
+          <span>Layer titik survei sedang disembunyikan (Off). Klik sublayer pada panel <strong>Survei Validasi Lapangan</strong> untuk menampilkannya kembali.</span>
+        `;
+        frag.appendChild(empty);
+        cardContainer.appendChild(frag);
+        document.getElementById('drawer-count-badge').textContent = 'Off';
+        buildLightboxPhotoList();
+        return;
+      }
+
+      SURVEY_GEOJSON.features.forEach(feat => {
+        const p = feat.properties;
+        if (p.is_flooded === false) return;
+
+        const coords = [p.lat, p.lon];
+        const matchesKab = (activeKab === 'all') || (p.kab_kota === activeKab);
+        const matchesCat = (activeCategory === 'all') || (p.category === activeCategory);
+        const matchesSearch = !searchQuery ||
+          p.point_uid.toLowerCase().includes(searchQuery) ||
+          p.kab_kota.toLowerCase().includes(searchQuery) ||
+          p.kecamatan.toLowerCase().includes(searchQuery) ||
+          p.desa_kel.toLowerCase().includes(searchQuery) ||
+          p.flow_source.toLowerCase().includes(searchQuery) ||
+          p.hwm_type.toLowerCase().includes(searchQuery) ||
+          p.land_cover.toLowerCase().includes(searchQuery) ||
+          p.event_date.toLowerCase().includes(searchQuery) ||
+          p.category_label.toLowerCase().includes(searchQuery) ||
+          (p.interviewee_role && p.interviewee_role.toLowerCase().includes(searchQuery));
+
+        if (!matchesKab || !matchesCat || !matchesSearch) return;
+
+        currentVisibleFeatures.push(feat);
+
+        // Map Marker
+        const marker = L.marker(coords, {
+          icon: createMarkerIcon(p.color, p.fa_icon),
+          title: `${p.point_uid} | ${p.kab_kota} | ${p.depth_label}`
+        });
+
+        marker.bindPopup(createPopupContent(p), {
+          maxWidth: 340,
+          className: 'custom-popup'
+        });
+
+        marker.on('click', () => {
+          highlightDrawerCard(p.fid);
+        });
+
+        markerByFid.set(p.fid, marker);
+        markersLayer.addLayer(marker);
+
+        // Drawer Card
+        const card = document.createElement('div');
+        card.className = isAllExpanded ? 'survey-card expanded' : 'survey-card';
+        card.id = `card-fid-${p.fid}`;
+        card.dataset.fid = String(p.fid);
+
+        const primaryPhoto = (p.photos && p.photos.length > 0) ? p.photos[0] : null;
+        const depthChip = p.water_depth_cm !== null ? `${Math.round(p.water_depth_cm)} cm` : 'N/A';
+
+        let extraStripHtml = '';
+        if (p.photos && p.photos.length > 1) {
+          const thumbs = p.photos.map((ph, idx) => `
+            <div class="card-extra-thumb" data-open-photo="${escapeHtml(ph.id)}" title="Foto ${idx + 1} dari ${p.photos.length}">
+              <img src="${escapeHtml(ph.thumb)}" alt="${escapeHtml(p.point_uid)} foto ${idx + 1}" loading="lazy">
+            </div>
+          `).join('');
+          extraStripHtml = `<div class="card-extra-strip">${thumbs}</div>`;
+        }
+
+        card.innerHTML = `
+          <div class="card-header-bar">
+            <div class="card-header-left">
+              <div class="card-mini-thumb">
+                ${primaryPhoto ? `
+                  <img src="${escapeHtml(primaryPhoto.thumb)}" alt="${escapeHtml(p.point_uid)}" loading="lazy">
+                ` : `
+                  <div style="display:flex;align-items:center;justify-content:center;height:100%;color:#94a3b8;font-size:11px;">
+                    <i class="fa-solid fa-image-slash"></i>
+                  </div>
+                `}
+              </div>
+              <div class="card-title-group">
+                <div class="card-id-row">
+                  <span class="card-id">${escapeHtml(p.point_uid)}</span>
+                </div>
+                <span class="card-subloc" title="${escapeHtml(p.desa_kel)}, ${escapeHtml(p.kab_kota)}">
+                  ${escapeHtml(p.desa_kel)} &bull; ${escapeHtml(p.kab_kota)}
+                </span>
+              </div>
+            </div>
+            <div class="card-header-right">
+              <div class="card-tag" style="background: ${escapeHtml(p.color)}24; color: ${escapeHtml(p.color)}; border: 1px solid ${escapeHtml(p.color)}60;" title="${escapeHtml(p.category_label)}">
+                <i class="fa-solid ${escapeHtml(p.fa_icon)}"></i>
+                <span>${escapeHtml(depthChip)}</span>
+              </div>
+              <i class="fa-solid fa-chevron-down card-chevron"></i>
+            </div>
+          </div>
+
+          <div class="card-expand-body">
+            <div class="card-thumb" ${primaryPhoto ? `data-open-photo="${escapeHtml(primaryPhoto.id)}"` : ''}>
+              ${primaryPhoto ? `
+                <img src="${escapeHtml(primaryPhoto.thumb)}" alt="${escapeHtml(p.point_uid)}" loading="lazy">
+                ${p.photo_count > 1 ? `<span class="card-badge-photo-count"><i class="fa-solid fa-camera"></i> ${p.photo_count} Foto</span>` : ''}
+                <div class="card-thumb-hover-overlay">
+                  <span><i class="fa-solid fa-expand"></i> Buka Foto HD</span>
+                  <span style="font-size: 10px; opacity: 0.85;">Klik perbesar</span>
+                </div>
+              ` : `
+                <div class="no-img">
+                  <i class="fa-solid fa-image-slash" style="font-size: 22px;"></i>
+                  <span>${p.photo_status === 'missing_file' ? 'File foto belum tersedia' : 'Tidak ada foto terlampir'}</span>
+                </div>
+              `}
+            </div>
+
+            ${extraStripHtml}
+
+            <div class="card-meta">
+              <div class="card-meta-row">
+                <i class="fa-solid fa-map-pin" style="font-size: 11px; color: #38bdf8; width: 13px;"></i>
+                <span title="${escapeHtml(p.desa_kel)}, Kec. ${escapeHtml(p.kecamatan)}, ${escapeHtml(p.kab_kota)}">
+                  ${escapeHtml(p.desa_kel)}, Kec. ${escapeHtml(p.kecamatan)}
+                </span>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                <div class="card-meta-row">
+                  <i class="fa-solid fa-water" style="font-size: 11px; color: ${escapeHtml(p.color)}; width: 13px;"></i>
+                  <span><strong style="color: #f1f5f9;">${escapeHtml(p.depth_label)}</strong></span>
+                </div>
+                <div class="card-meta-row">
+                  <i class="fa-regular fa-clock" style="font-size: 11px; color: #eab308;"></i>
+                  <span>${escapeHtml(p.duration_label)}</span>
+                </div>
+              </div>
+              <div class="card-meta-row">
+                <i class="fa-solid fa-wind" style="font-size: 11px; color: #a855f7; width: 13px;"></i>
+                <span>${escapeHtml(p.flow_source)}</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2px; font-size: 10px; color: #94a3b8; font-family: 'JetBrains Mono', monospace;">
+                <span><i class="fa-solid fa-location-crosshairs"></i> ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</span>
+                <span style="color: #38bdf8; font-weight: 600;"><i class="fa-solid fa-location-arrow"></i> Zoom Titik</span>
+              </div>
+            </div>
+          </div>
+        `;
+
+        card.addEventListener('click', (e) => {
+          const photoTrigger = e.target.closest('[data-open-photo]');
+          if (photoTrigger) {
+            e.stopPropagation();
+            openLightboxByPhotoId(photoTrigger.dataset.openPhoto);
+            return;
+          }
+
+          const isCurrentlyExpanded = card.classList.contains('expanded');
+          if (isCurrentlyExpanded) {
+            card.classList.remove('expanded', 'active');
+          } else {
+            document.querySelectorAll('.survey-card.active').forEach(c => c.classList.remove('active'));
+            card.classList.add('expanded', 'active');
+
+            markersLayer.zoomToShowLayer(marker, () => {
+              map.flyTo(coords, Math.max(map.getZoom(), 16), { duration: 0.9 });
+              marker.openPopup();
+            });
+          }
+        });
+
+        frag.appendChild(card);
+      });
+
+      if (currentVisibleFeatures.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'drawer-empty';
+        empty.innerHTML = `
+          <i class="fa-solid fa-filter-circle-xmark" style="font-size: 28px; color: #64748b;"></i>
+          <span>Tidak ada titik survei yang cocok dengan filter atau pencarian saat ini.</span>
+        `;
+        frag.appendChild(empty);
+      }
+
+      cardContainer.appendChild(frag);
+      document.getElementById('drawer-count-badge').textContent = `${currentVisibleFeatures.length} Titik`;
+      buildLightboxPhotoList();
+    }
+
+    // Highlight & auto-expand card in drawer when marker is clicked
+    function highlightDrawerCard(fid) {
+      const activeCard = document.getElementById(`card-fid-${fid}`);
+      if (activeCard) {
+        document.querySelectorAll('.survey-card.active').forEach(c => c.classList.remove('active'));
+        activeCard.classList.add('active', 'expanded');
+        activeCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    // Fit map bounds to currently visible features
+    function fitMapToFeatures(useVisible = true) {
+      const list = (useVisible && currentVisibleFeatures.length > 0)
+        ? currentVisibleFeatures
+        : SURVEY_GEOJSON.features;
+      const latlngs = list.map(f => [f.properties.lat, f.properties.lon]);
+      if (latlngs.length > 0) {
+        map.fitBounds(L.latLngBounds(latlngs), { padding: [55, 55], maxZoom: 15 });
+      }
+    }
+
+    // Build photo list for Lightbox Carousel synced to currently visible filtered points
+    function buildLightboxPhotoList() {
+      allPhotosForLightbox = [];
+      currentVisibleFeatures.forEach(feat => {
+        const p = feat.properties;
+        if (p.photos && p.photos.length > 0) {
+          p.photos.forEach((ph, idx) => {
+            allPhotosForLightbox.push({
+              id: ph.id,
+              filename: ph.filename,
+              path: ph.path,
+              photoIndexInPoint: idx + 1,
+              pointPhotoTotal: p.photos.length,
+              point_uid: p.point_uid,
+              kab_kota: p.kab_kota,
+              kecamatan: p.kecamatan,
+              desa_kel: p.desa_kel,
+              depth_label: p.depth_label,
+              duration_label: p.duration_label,
+              flow_source: p.flow_source,
+              category_label: p.category_label,
+              event_date: p.event_date,
+              lat: p.lat,
+              lon: p.lon,
+              color: p.color
+            });
+          });
+        }
+      });
+    }
+
+    // Lightbox Modal Controls (Native <dialog showModal()>)
+    function openLightboxByIndex(idx) {
+      if (idx < 0 || idx >= allPhotosForLightbox.length) return;
+      currentLightboxIndex = idx;
+      const item = allPhotosForLightbox[idx];
+
+      const modal = document.getElementById('lightbox-modal');
+      const img = document.getElementById('lightbox-img');
+      const heading = document.getElementById('lightbox-heading');
+      const sub = document.getElementById('lightbox-sub');
+      const loc = document.getElementById('lightbox-loc');
+      const depth = document.getElementById('lightbox-depth');
+      const flow = document.getElementById('lightbox-flow');
+      const dt = document.getElementById('lightbox-date');
+      const coords = document.getElementById('lightbox-coords');
+      const dl = document.getElementById('lightbox-download');
+
+      heading.innerHTML = `<span style="color:${escapeHtml(item.color)}">${escapeHtml(item.point_uid)}</span> &mdash; ${escapeHtml(item.category_label)}`;
+      const multiNote = item.pointPhotoTotal > 1
+        ? ` (Foto ${item.photoIndexInPoint}/${item.pointPhotoTotal} titik ini)`
+        : '';
+      sub.textContent = `${item.filename}${multiNote} | Galeri ${idx + 1} dari ${allPhotosForLightbox.length}`;
+      loc.textContent = `${item.desa_kel}, Kec. ${item.kecamatan}, ${item.kab_kota}`;
+      depth.textContent = `${item.depth_label} (${item.duration_label})`;
+      flow.textContent = item.flow_source;
+      dt.textContent = item.event_date;
+      coords.textContent = `${item.lat.toFixed(5)}, ${item.lon.toFixed(5)}`;
+
+      dl.href = item.path;
+      dl.download = `${item.point_uid}_${item.filename}`;
+
+      zoomLevelImg = 1;
+      rotationImg = 0;
+      img.style.transform = 'scale(1) rotate(0deg)';
+      img.src = item.path;
+      img.alt = `Foto lapangan ${item.point_uid} - ${item.kab_kota}`;
+
+      if (!modal.open) {
+        modal.showModal();
+      }
+    }
+
+    function openLightboxByPhotoId(photoId) {
+      const idx = allPhotosForLightbox.findIndex(p => p.id === photoId);
+      if (idx !== -1) {
+        openLightboxByIndex(idx);
+      }
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightbox-modal');
+      if (modal.open) modal.close();
+    }
+
+    // Delegated click handler for Leaflet popup buttons (open photo & copy coordinates)
+    document.addEventListener('click', (e) => {
+      const photoBtn = e.target.closest('.leaflet-popup [data-open-photo]');
+      if (photoBtn) {
+        e.preventDefault();
+        openLightboxByPhotoId(photoBtn.dataset.openPhoto);
+        return;
+      }
+
+      const copyBtn = e.target.closest('[data-copy-coords]');
+      if (copyBtn) {
+        const text = copyBtn.dataset.copyCoords;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            const orig = copyBtn.innerHTML;
+            copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Tersalin';
+            setTimeout(() => { copyBtn.innerHTML = orig; }, 1400);
+          });
+        }
+      }
+    });
+
+    // Lightbox event listeners + Safari light-dismiss fallback
+    const lightboxDialog = document.getElementById('lightbox-modal');
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      lightboxDialog.addEventListener('click', (event) => {
+        if (event.target !== lightboxDialog) return;
+        const rect = lightboxDialog.getBoundingClientRect();
+        const isDialogContent = (
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width
+        );
+        if (!isDialogContent) lightboxDialog.close();
+      });
+    }
+
+    document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+    document.getElementById('lightbox-prev').addEventListener('click', () => {
+      if (allPhotosForLightbox.length === 0) return;
+      const nextIdx = currentLightboxIndex > 0 ? currentLightboxIndex - 1 : allPhotosForLightbox.length - 1;
+      openLightboxByIndex(nextIdx);
+    });
+    document.getElementById('lightbox-next').addEventListener('click', () => {
+      if (allPhotosForLightbox.length === 0) return;
+      const nextIdx = currentLightboxIndex < allPhotosForLightbox.length - 1 ? currentLightboxIndex + 1 : 0;
+      openLightboxByIndex(nextIdx);
+    });
+    document.getElementById('lightbox-zoom-in').addEventListener('click', () => {
+      zoomLevelImg = Math.min(zoomLevelImg + 0.3, 3);
+      document.getElementById('lightbox-img').style.transform = `scale(${zoomLevelImg}) rotate(${rotationImg}deg)`;
+    });
+    document.getElementById('lightbox-zoom-out').addEventListener('click', () => {
+      zoomLevelImg = Math.max(zoomLevelImg - 0.3, 0.5);
+      document.getElementById('lightbox-img').style.transform = `scale(${zoomLevelImg}) rotate(${rotationImg}deg)`;
+    });
+    document.getElementById('lightbox-rotate').addEventListener('click', () => {
+      rotationImg = (rotationImg + 90) % 360;
+      document.getElementById('lightbox-img').style.transform = `scale(${zoomLevelImg}) rotate(${rotationImg}deg)`;
+    });
+
+    // Keyboard Shortcuts when Lightbox is open
+    document.addEventListener('keydown', (e) => {
+      if (!lightboxDialog.open) return;
+      if (e.key === 'ArrowLeft') document.getElementById('lightbox-prev').click();
+      if (e.key === 'ArrowRight') document.getElementById('lightbox-next').click();
+    });
+
+    // Basemap Background Switcher
+    document.getElementById('basemap-select').addEventListener('change', (e) => {
+      const key = e.target.value;
+      if (basemaps[key]) {
+        map.removeLayer(activeBasemap);
+        activeBasemap = basemaps[key];
+        map.addLayer(activeBasemap);
+      }
+    });
+
+    // Administrative Boundary Toggle Handlers (Kabupaten, Kecamatan, Desa/Kelurahan)
+    function bindAdminBoundaryToggle(checkboxId, tier) {
+      document.getElementById(checkboxId).addEventListener('change', (e) => {
+        const layer = getOrCreateAdminLayer(tier);
+        if (!layer) return;
+        if (e.target.checked) {
+          map.addLayer(layer);
+        } else {
+          map.removeLayer(layer);
+        }
+        updateBoundaryStatusBadge();
+      });
+    }
+
+    bindAdminBoundaryToggle('toggle-admin-kab', 'kab');
+    bindAdminBoundaryToggle('toggle-admin-kec', 'kec');
+    bindAdminBoundaryToggle('toggle-admin-desa', 'desa');
+
+    // Flood Hazard Layer Controls (Region dropdown, Return Period dropdown, 3 Subbox switches, Opacity)
+    document.getElementById('flood-kab-select').addEventListener('change', (e) => {
+      activeFloodRegion = e.target.value;
+      if (activeFloodLayer) {
+        updateFloodHazardLayer(true);
+      } else {
+        zoomToFloodRegion();
+      }
+    });
+
+    document.getElementById('btn-zoom-flood-region').addEventListener('click', () => {
+      zoomToFloodRegion();
+    });
+
+    document.getElementById('flood-rp-select').addEventListener('change', (e) => {
+      activeFloodRp = e.target.value;
+      if (activeFloodLayer) {
+        updateFloodHazardLayer(false);
+      }
+    });
+
+    document.querySelectorAll('.flood-layer-switch').forEach(sw => {
+      sw.addEventListener('change', (e) => {
+        const layerKey = e.target.dataset.floodLayer;
+        if (e.target.checked) {
+          // Mutually exclusive across the 3 full-coverage flood raster layers
+          document.querySelectorAll('.flood-layer-switch').forEach(other => {
+            if (other !== e.target) other.checked = false;
+          });
+          activeFloodLayer = layerKey;
+        } else if (activeFloodLayer === layerKey) {
+          activeFloodLayer = null;
+        }
+        updateFloodHazardLayer(false);
+      });
+    });
+
+    document.getElementById('flood-opacity-slider').addEventListener('input', (e) => {
+      const pct = Number(e.target.value);
+      floodOpacity = pct / 100;
+      document.getElementById('flood-opacity-val').textContent = `${pct}%`;
+      if (floodOverlayGroup) {
+        floodOverlayGroup.eachLayer(layer => {
+          if (typeof layer.setOpacity === 'function') {
+            layer.setOpacity(floodOpacity);
+          }
+        });
+      }
+    });
+
+    // Survey Kabupaten/Kota Filter Dropdown
+    document.getElementById('kab-select').addEventListener('change', (e) => {
+      activeKab = e.target.value;
+      renderCategoryFilterChips();
+      renderSurveyPoints();
+      if (activeCategory !== null) {
+        fitMapToFeatures(true);
+      }
+    });
+
+    // Delegated click for Survey Category Filter Chips (click active chip again to turn layer OFF)
+    document.getElementById('category-filter-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-chip');
+      if (!btn) return;
+      const clickedCat = btn.dataset.filter;
+      activeCategory = (activeCategory === clickedCat) ? null : clickedCat;
+      renderCategoryFilterChips();
+      updateSurveyFilterBadge();
+      renderSurveyPoints();
+    });
+
+    // Search Box
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      renderSurveyPoints();
+    });
+
+    // Drawer Toggle
+    document.getElementById('btn-toggle-drawer').addEventListener('click', (e) => {
+      const drawer = document.getElementById('side-drawer');
+      const main = document.getElementById('app-main');
+      const isNowCollapsed = drawer.classList.toggle('collapsed');
+      main.classList.toggle('drawer-collapsed', isNowCollapsed);
+      e.currentTarget.setAttribute('aria-expanded', isNowCollapsed ? 'false' : 'true');
+      setTimeout(() => map.invalidateSize(), 320);
+    });
+
+    // Reset Zoom
+    document.getElementById('btn-reset-map').addEventListener('click', () => fitMapToFeatures(true));
+
+    // Toggle Expand/Collapse All Cards
+    document.getElementById('btn-toggle-expand-all').addEventListener('click', () => {
+      isAllExpanded = !isAllExpanded;
+      document.querySelectorAll('.survey-card').forEach(c => {
+        c.classList.toggle('expanded', isAllExpanded);
+      });
+      document.getElementById('toggle-expand-text').textContent = isAllExpanded ? 'Ciutkan Semua' : 'Buka Semua';
+    });
+
+    // Export Currently Filtered Flooded GeoJSON
+    document.getElementById('btn-export-geojson').addEventListener('click', () => {
+      const exportFc = {
+        type: 'FeatureCollection',
+        metadata: {
+          project: SURVEY_GEOJSON.metadata.project,
+          exported_points: currentVisibleFeatures.length,
+          filter_kab_kota: activeKab,
+          filter_category: activeCategory,
+          filter_search: searchQuery || null
+        },
+        features: currentVisibleFeatures
+      };
+      const blob = new Blob([JSON.stringify(exportFc, null, 2)], { type: 'application/geo+json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const suffix = activeKab === 'all' ? 'Sumbar' : activeKab.replace(/\s+/g, '_');
+      a.href = url;
+      a.download = `Survei_Banjir_QField_${suffix}.geojson`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', initMap);
+  </script>
+</body>
+
+</html>
