@@ -1773,6 +1773,55 @@
       color: #7dd3fc;
     }
 
+    /* Header 3D View Dropdown (matches light header .btn styling) */
+    .header-3d-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: var(--bg-dark);
+      padding: 0 9px 0 11px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .header-3d-wrap:hover {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+    }
+
+    .header-3d-wrap.is-active-tool {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #38bdf8;
+    }
+
+    .header-3d-select {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      padding: 6px 2px 6px 0;
+      max-width: 148px;
+    }
+
+    .header-3d-select option {
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    .header-3d-select option:disabled {
+      color: #94a3b8;
+    }
+
     /* ======================================================================
        GIS Workbench, Attribute Table, Live Coords & Toast Notifications
        ====================================================================== */
@@ -2714,38 +2763,6 @@
       color: #ffffff;
     }
 
-    .v3d-presets {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5px;
-    }
-
-    .v3d-preset-btn {
-      background: rgba(30, 41, 59, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      color: #e2e8f0;
-      font-family: inherit;
-      font-size: 10px;
-      font-weight: 600;
-      padding: 6px 7px;
-      border-radius: 7px;
-      cursor: pointer;
-      text-align: left;
-      line-height: 1.25;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .v3d-preset-btn:hover {
-      background: rgba(51, 65, 85, 0.95);
-      border-color: rgba(56, 189, 248, 0.45);
-    }
-
-    .v3d-preset-btn.is-active {
-      background: rgba(2, 132, 199, 0.30);
-      border-color: #38bdf8;
-      color: #ffffff;
-    }
-
     .v3d-slider-row {
       display: flex;
       flex-direction: column;
@@ -3095,11 +3112,6 @@
 
     <!-- Header Actions -->
     <div class="header-actions">
-      <button class="btn" id="btn-open-3d" type="button" aria-expanded="false"
-        title="Buka Simulasi 3D Banjir &amp; Bangunan Kota Padang (MapLibre 3D + TUM GBA)">
-        <i class="fa-solid fa-cubes"></i>
-        <span>3D Padang</span>
-      </button>
       <button class="btn" id="btn-toggle-gis" type="button" aria-expanded="false"
         title="Buka Tools Spasial (Upload, Identify, Ukur, Clip, Overlay, Geometri, Query, Ekspor)">
         <i class="fa-solid fa-toolbox"></i>
@@ -3114,6 +3126,12 @@
         <i class="fa-solid fa-expand"></i>
         <span>Zoom Semua</span>
       </button>
+      <div class="header-3d-wrap" id="header-3d-wrap" title="Pilih Kabupaten/Kota untuk Tampilan 3D Potensi Banjir">
+        <i class="fa-solid fa-cubes" aria-hidden="true"></i>
+        <select id="header-3d-select" class="header-3d-select" aria-label="Pilih wilayah Tampilan 3D Potensi Banjir">
+          <option value="">Tampilan 3D</option>
+        </select>
+      </div>
       <button class="btn btn-primary" id="btn-export-geojson" type="button"
         title="Download Titik Terfilter sebagai GeoJSON">
         <i class="fa-solid fa-file-export"></i>
@@ -3775,8 +3793,8 @@
       <aside class="v3d-ctrl-panel">
         <div class="v3d-ctrl-head">
           <div class="v3d-ctrl-title">
-            <strong><i class="fa-solid fa-cubes" style="color:#38bdf8;" aria-hidden="true"></i> 3D Banjir Kota Padang</strong>
-            <span>SFINCS RP100 &bull; <span id="v3d-total-bldg">318.040</span> Bangunan TUM GBA</span>
+            <strong><i class="fa-solid fa-cubes" style="color:#38bdf8;" aria-hidden="true"></i> Tampilan 3D Potensi Banjir</strong>
+            <span id="v3d-region-name">Kota Padang</span>
           </div>
           <button type="button" class="v3d-back-btn" id="v3d-btn-close" title="Kembali ke Peta 2D (Esc)">
             <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> 2D
@@ -3785,11 +3803,6 @@
 
         <div id="v3d-file-warn" class="gis-note-warn" hidden>
           Mode 3D membutuhkan HTTP/HTTPS (GitHub Pages atau <code>python -m http.server</code>) untuk memuat vector tiles PMTiles.
-        </div>
-
-        <div class="gis-field">
-          <label>Lokasi Fokus 3D (Klik untuk Terbang)</label>
-          <div class="v3d-presets" id="v3d-presets"></div>
         </div>
 
         <div class="gis-field">
@@ -3810,28 +3823,38 @@
           </select>
         </div>
 
+        <div class="gis-field">
+          <label for="v3d-building-source">Sumber Data Bangunan 3D</label>
+          <select id="v3d-building-source">
+            <option value="tum-gba" selected>TUM GBA LoD1</option>
+            <option value="google-ob" disabled>Google Open Building (coming soon)</option>
+            <option value="osm" disabled>OpenStreetMap (coming soon)</option>
+            <option value="rbi-5k" disabled>RBI Skala 1:5.000 LoD1 (coming soon)</option>
+          </select>
+        </div>
+
         <label class="boundary-toggle-row" for="v3d-toggle-buildings" style="padding: 5px 8px;">
           <span class="boundary-row-left">
             <i class="fa-solid fa-building" style="color:#38bdf8;" aria-hidden="true"></i>
-            <span>Bangunan 3D (TUM GBA LoD1)</span>
+            <span>Tampilkan Bangunan 3D</span>
           </span>
           <input type="checkbox" switch class="ui-switch" id="v3d-toggle-buildings" style="--switch-accent:#0284c7;" checked>
         </label>
 
         <div class="v3d-slider-row">
           <div class="v3d-slider-head">
-            <label for="v3d-exag-slider">Eksagerasi Topografi 3D</label>
-            <output id="v3d-exag-val" for="v3d-exag-slider">1.5x</output>
+            <label for="v3d-exag-slider">Eksagerasi Vertikal Topografi 3D</label>
+            <output id="v3d-exag-val" for="v3d-exag-slider">1.0x</output>
           </div>
-          <input type="range" id="v3d-exag-slider" class="opacity-slider" min="1.0" max="3.0" step="0.1" value="1.5">
+          <input type="range" id="v3d-exag-slider" class="opacity-slider" min="1.0" max="3.0" step="0.1" value="1.0">
         </div>
 
         <div class="v3d-slider-row">
           <div class="v3d-slider-head">
             <label for="v3d-opacity-slider">Transparansi Genangan Permukaan</label>
-            <output id="v3d-opacity-val" for="v3d-opacity-slider">78%</output>
+            <output id="v3d-opacity-val" for="v3d-opacity-slider">70%</output>
           </div>
-          <input type="range" id="v3d-opacity-slider" class="opacity-slider" min="0" max="100" step="5" value="78">
+          <input type="range" id="v3d-opacity-slider" class="opacity-slider" min="0" max="100" step="5" value="70">
         </div>
 
         <div class="v3d-legend-strip" aria-label="Legenda Status Bangunan 3D">

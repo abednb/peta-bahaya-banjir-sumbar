@@ -20,11 +20,13 @@
   let playTimer = null;
   let playIntervalMs = 700;
   let colorMode = 'bnpb'; // 'bnpb' | 'waterline'
-  let floodOpacity = 0.78;
-  let terrainExag = 1.5;
+  let floodOpacity = 0.70;
+  let terrainExag = 1.0;
   let activeBasemap3d = 'google-sat';
   let framePreloaded = false;
   let activePopup = null;
+
+  const AVAILABLE_3D_REGIONS = new Set(['Kota_Padang']);
 
   const BASEMAPS_3D = {
     'google-sat': {
@@ -277,31 +279,17 @@
       protocolRegistered = true;
     }
 
-    // Configure timeline slider & presets
+    // Configure timeline slider & region subtitle
     const slider = document.getElementById('v3d-time-slider');
     if (slider) {
       slider.min = '0';
       slider.max = String(manifest.frames.length - 1);
-      slider.value = String(manifest.peak_frame_index || 9);
+      slider.value = String(manifest.peak_frame_index || 10);
     }
 
-    const totalEl = document.getElementById('v3d-total-bldg');
-    if (totalEl) totalEl.textContent = fmtInt(manifest.total_buildings);
-
-    const presetWrap = document.getElementById('v3d-presets');
-    if (presetWrap && !presetWrap.children.length) {
-      manifest.camera_presets.forEach((p, idx) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = `v3d-preset-btn${idx === 1 ? ' is-active' : ''}`;
-        b.textContent = p.name;
-        b.addEventListener('click', () => {
-          presetWrap.querySelectorAll('.v3d-preset-btn').forEach(x => x.classList.remove('is-active'));
-          b.classList.add('is-active');
-          map3d?.flyTo({ center: p.center, zoom: p.zoom, pitch: p.pitch, bearing: p.bearing, duration: 1300 });
-        });
-        presetWrap.appendChild(b);
-      });
+    const regionEl = document.getElementById('v3d-region-name');
+    if (regionEl && manifest.region) {
+      regionEl.textContent = manifest.region;
     }
 
     const startCam = manifest.camera_presets[1] || manifest.camera_presets[0];
@@ -489,30 +477,72 @@
     });
   }
 
-  function open3DModal() {
+  function populateHeader3dDropdown() {
+    const sel = document.getElementById('header-3d-select');
+    if (!sel) return;
+    sel.innerHTML = '<option value="">Tampilan 3D</option>';
+
+    const kabList = (typeof FLOOD_LAYERS_MANIFEST !== 'undefined' && FLOOD_LAYERS_MANIFEST?.kab_kota_list)
+      ? FLOOD_LAYERS_MANIFEST.kab_kota_list
+      : [{ slug: 'Kota_Padang', name: 'Kota Padang' }];
+
+    // Put available 3D regions first, then remaining Kabupaten/Kota alphabetically as coming soon
+    const sorted = [...kabList].sort((a, b) => {
+      const avA = AVAILABLE_3D_REGIONS.has(a.slug) ? 0 : 1;
+      const avB = AVAILABLE_3D_REGIONS.has(b.slug) ? 0 : 1;
+      if (avA !== avB) return avA - avB;
+      return a.name.localeCompare(b.name, 'id');
+    });
+
+    sorted.forEach(item => {
+      const opt = document.createElement('option');
+      opt.value = item.slug;
+      if (AVAILABLE_3D_REGIONS.has(item.slug)) {
+        opt.textContent = item.name;
+      } else {
+        opt.textContent = `${item.name} (coming soon)`;
+        opt.disabled = true;
+      }
+      sel.appendChild(opt);
+    });
+  }
+
+  function open3DModal(regionSlug = 'Kota_Padang', regionLabel = 'Kota Padang') {
     const modal = document.getElementById('viewer-3d-overlay');
-    const btn = document.getElementById('btn-open-3d');
+    const wrap = document.getElementById('header-3d-wrap');
+    const sel = document.getElementById('header-3d-select');
+    const regionEl = document.getElementById('v3d-region-name');
     if (!modal) return;
+    if (regionEl && regionLabel) regionEl.textContent = regionLabel;
+    if (sel && regionSlug) sel.value = regionSlug;
     modal.hidden = false;
-    btn?.classList.add('is-active-tool');
-    btn?.setAttribute('aria-expanded', 'true');
+    wrap?.classList.add('is-active-tool');
     requestAnimationFrame(() => initMapLibre3D());
   }
 
   function close3DModal() {
     setPlaying(false);
     const modal = document.getElementById('viewer-3d-overlay');
-    const btn = document.getElementById('btn-open-3d');
+    const wrap = document.getElementById('header-3d-wrap');
+    const sel = document.getElementById('header-3d-select');
     if (modal) modal.hidden = true;
-    btn?.classList.remove('is-active-tool');
-    btn?.setAttribute('aria-expanded', 'false');
+    wrap?.classList.remove('is-active-tool');
+    if (sel) sel.value = '';
   }
 
   function wireUI() {
-    document.getElementById('btn-open-3d')?.addEventListener('click', () => {
-      const modal = document.getElementById('viewer-3d-overlay');
-      if (modal && !modal.hidden) close3DModal();
-      else open3DModal();
+    populateHeader3dDropdown();
+
+    document.getElementById('header-3d-select')?.addEventListener('change', (e) => {
+      const slug = e.target.value;
+      if (!slug) {
+        close3DModal();
+        return;
+      }
+      if (AVAILABLE_3D_REGIONS.has(slug)) {
+        const label = e.target.selectedOptions[0]?.textContent || 'Kota Padang';
+        open3DModal(slug, label);
+      }
     });
 
     document.getElementById('v3d-btn-close')?.addEventListener('click', close3DModal);
