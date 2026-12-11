@@ -26,6 +26,9 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
 
+  <!-- MapLibre GL JS CSS (3D Topography + TUM GBA 3D Buildings Viewer) -->
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+
   <style>
     :root {
       color-scheme: dark;
@@ -2615,6 +2618,456 @@
         display: none;
       }
     }
+
+    /* ======================================================================
+       3D / 4D Kota Padang Flood & TUM GBA Building Viewer (MapLibre GL JS)
+       ====================================================================== */
+    .viewer-3d-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 950;
+      background: #020617;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .viewer-3d-overlay[hidden] {
+      display: none !important;
+    }
+
+    #map-3d {
+      width: 100%;
+      height: 100%;
+    }
+
+    .v3d-ctrl-panel {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      width: 312px;
+      max-height: calc(100% - 142px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.90);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(56, 189, 248, 0.30);
+      border-radius: 13px;
+      box-shadow: var(--shadow-lg);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+
+    .v3d-ctrl-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    .v3d-ctrl-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .v3d-ctrl-title strong {
+      font-size: 12px;
+      font-weight: 800;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .v3d-ctrl-title span {
+      font-size: 10px;
+      color: #94a3b8;
+    }
+
+    .v3d-back-btn {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .v3d-back-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+      color: #ffffff;
+    }
+
+    .v3d-presets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .v3d-preset-btn {
+      background: rgba(30, 41, 59, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 6px 7px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+      line-height: 1.25;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .v3d-preset-btn:hover {
+      background: rgba(51, 65, 85, 0.95);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .v3d-preset-btn.is-active {
+      background: rgba(2, 132, 199, 0.30);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .v3d-slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 10.5px;
+      color: #cbd5e1;
+    }
+
+    .v3d-slider-row .v3d-slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+    }
+
+    .v3d-slider-row output {
+      font-family: 'JetBrains Mono', monospace;
+      color: #38bdf8;
+      font-size: 10.5px;
+    }
+
+    .v3d-legend-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding-top: 4px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .v3d-legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #e2e8f0;
+      background: rgba(30, 41, 59, 0.72);
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .v3d-legend-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .v3d-note {
+      font-size: 9.5px;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+
+    /* Bottom 4D Timeline & Live Building Exposure Dashboard */
+    .v3d-timeline-bar {
+      position: absolute;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      width: min(780px, calc(100% - 28px));
+      z-index: 12;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .v3d-kpi-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .v3d-kpi-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .v3d-kpi {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .v3d-kpi span {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .v3d-kpi strong {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: #f8fafc;
+    }
+
+    .v3d-class-counters {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .v3d-cnt-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+    }
+
+    .v3d-playback-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .v3d-play-btn {
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .v3d-play-btn.is-playing {
+      background: linear-gradient(135deg, #d97706 0%, #ea580c 100%);
+      border-color: rgba(251, 191, 36, 0.5);
+    }
+
+    .v3d-step-btn {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      height: 29px;
+      padding: 0 8px;
+      border-radius: 7px;
+      font-size: 10.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .v3d-step-btn:hover {
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .v3d-slider-wrap {
+      flex: 1;
+      min-width: 140px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .v3d-time-slider {
+      flex: 1;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    .v3d-hour-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .v3d-hour-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 800;
+      color: #38bdf8;
+      min-width: 72px;
+    }
+
+    .v3d-phase-badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      white-space: nowrap;
+    }
+
+    .v3d-phase-badge.is-peak {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+
+    .v3d-speed-select {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      border-radius: 7px;
+      padding: 4px 6px;
+      font-size: 10.5px;
+      font-family: 'JetBrains Mono', monospace;
+      cursor: pointer;
+    }
+
+    /* Dark Glass MapLibre 3D Building Popup */
+    .v3d-maplibre-popup .maplibregl-popup-content {
+      background: rgba(15, 23, 42, 0.96);
+      color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.65);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .v3d-maplibre-popup .maplibregl-popup-tip {
+      border-top-color: rgba(15, 23, 42, 0.96) !important;
+      border-bottom-color: rgba(15, 23, 42, 0.96) !important;
+    }
+
+    .v3d-maplibre-popup .maplibregl-popup-close-button {
+      color: #94a3b8;
+      font-size: 16px;
+      padding: 2px 6px;
+    }
+
+    .v3d-popup-head {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 7px;
+      padding-right: 14px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .v3d-popup-pill {
+      align-self: flex-start;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid;
+    }
+
+    .v3d-popup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px 8px;
+      font-size: 10.5px;
+      padding: 6px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .v3d-popup-grid span {
+      display: block;
+      font-size: 9px;
+      color: #94a3b8;
+    }
+
+    .v3d-popup-grid strong {
+      font-family: 'JetBrains Mono', monospace;
+      color: #f8fafc;
+    }
+
+    .v3d-popup-chart-lbl {
+      margin-top: 6px;
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+
+    @media (max-width: 768px) {
+      .v3d-ctrl-panel {
+        width: calc(100% - 20px);
+        left: 10px;
+        top: 10px;
+        max-height: 36%;
+      }
+
+      .v3d-timeline-bar {
+        bottom: 10px;
+        padding: 8px 10px;
+      }
+    }
   </style>
 </head>
 
@@ -2642,6 +3095,11 @@
 
     <!-- Header Actions -->
     <div class="header-actions">
+      <button class="btn" id="btn-open-3d" type="button" aria-expanded="false"
+        title="Buka Simulasi 3D Banjir &amp; Bangunan Kota Padang (MapLibre 3D + TUM GBA)">
+        <i class="fa-solid fa-cubes"></i>
+        <span>3D Padang</span>
+      </button>
       <button class="btn" id="btn-toggle-gis" type="button" aria-expanded="false"
         title="Buka Tools Spasial (Upload, Identify, Ukur, Clip, Overlay, Geometri, Query, Ekspor)">
         <i class="fa-solid fa-toolbox"></i>
@@ -3309,6 +3767,141 @@
     <div id="gis-toast-stack" class="gis-toast-stack" popover="manual" role="region" aria-label="Notifikasi GIS"></div>
     <div id="gis-live-region" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
+    <!-- Full-Viewport 3D / 4D Kota Padang Flood & TUM GBA Building Viewer Overlay -->
+    <section class="viewer-3d-overlay" id="viewer-3d-overlay" aria-label="Simulasi 3D Banjir dan Bangunan Kota Padang" hidden>
+      <div id="map-3d"></div>
+
+      <!-- Top-Left 3D Control Card -->
+      <aside class="v3d-ctrl-panel">
+        <div class="v3d-ctrl-head">
+          <div class="v3d-ctrl-title">
+            <strong><i class="fa-solid fa-cubes" style="color:#38bdf8;" aria-hidden="true"></i> 3D Banjir Kota Padang</strong>
+            <span>SFINCS RP100 &bull; <span id="v3d-total-bldg">318.040</span> Bangunan TUM GBA</span>
+          </div>
+          <button type="button" class="v3d-back-btn" id="v3d-btn-close" title="Kembali ke Peta 2D (Esc)">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> 2D
+          </button>
+        </div>
+
+        <div id="v3d-file-warn" class="gis-note-warn" hidden>
+          Mode 3D membutuhkan HTTP/HTTPS (GitHub Pages atau <code>python -m http.server</code>) untuk memuat vector tiles PMTiles.
+        </div>
+
+        <div class="gis-field">
+          <label>Lokasi Fokus 3D (Klik untuk Terbang)</label>
+          <div class="v3d-presets" id="v3d-presets"></div>
+        </div>
+
+        <div class="gis-field">
+          <label for="v3d-color-mode">Visualisasi Tinggi Air pada Bangunan</label>
+          <select id="v3d-color-mode">
+            <option value="bnpb" selected>Skala Bahaya Perka BNPB (Hijau/Kuning/Merah/Ungu)</option>
+            <option value="waterline">Garis Air Biru (Waterline Naik di Dinding)</option>
+          </select>
+        </div>
+
+        <div class="gis-field">
+          <label for="v3d-basemap-select">Citra Dasar 3D</label>
+          <select id="v3d-basemap-select">
+            <option value="google-sat" selected>Google Satellite</option>
+            <option value="google-hybrid">Google Hybrid (Satelit + Label)</option>
+            <option value="esri-sat">ESRI World Imagery</option>
+            <option value="carto-dark">Dark Mode (3D Kontras Tinggi)</option>
+          </select>
+        </div>
+
+        <label class="boundary-toggle-row" for="v3d-toggle-buildings" style="padding: 5px 8px;">
+          <span class="boundary-row-left">
+            <i class="fa-solid fa-building" style="color:#38bdf8;" aria-hidden="true"></i>
+            <span>Bangunan 3D (TUM GBA LoD1)</span>
+          </span>
+          <input type="checkbox" switch class="ui-switch" id="v3d-toggle-buildings" style="--switch-accent:#0284c7;" checked>
+        </label>
+
+        <div class="v3d-slider-row">
+          <div class="v3d-slider-head">
+            <label for="v3d-exag-slider">Eksagerasi Topografi 3D</label>
+            <output id="v3d-exag-val" for="v3d-exag-slider">1.5x</output>
+          </div>
+          <input type="range" id="v3d-exag-slider" class="opacity-slider" min="1.0" max="3.0" step="0.1" value="1.5">
+        </div>
+
+        <div class="v3d-slider-row">
+          <div class="v3d-slider-head">
+            <label for="v3d-opacity-slider">Transparansi Genangan Permukaan</label>
+            <output id="v3d-opacity-val" for="v3d-opacity-slider">78%</output>
+          </div>
+          <input type="range" id="v3d-opacity-slider" class="opacity-slider" min="0" max="100" step="5" value="78">
+        </div>
+
+        <div class="v3d-legend-strip" aria-label="Legenda Status Bangunan 3D">
+          <span class="v3d-legend-chip"><span class="v3d-legend-dot" style="background:#e2e8f0;"></span>Aman</span>
+          <span class="v3d-legend-chip"><span class="v3d-legend-dot" style="background:#22c55e;"></span>&lt;0,76m</span>
+          <span class="v3d-legend-chip"><span class="v3d-legend-dot" style="background:#facc15;"></span>0,76-1,5m</span>
+          <span class="v3d-legend-chip"><span class="v3d-legend-dot" style="background:#ef4444;"></span>&gt;1,5m</span>
+          <span class="v3d-legend-chip"><span class="v3d-legend-dot" style="background:#a855f7;"></span>Tenggelam</span>
+        </div>
+
+        <p class="v3d-note">
+          <strong>Tips:</strong> Tahan klik kanan + geser untuk memutar/memiringkan 3D. Klik bangunan mana saja untuk
+          melihat perbandingan tinggi bangunan (estimasi LoD1 TUM GBA) vs. hidrograf kedalaman banjir 0&ndash;48 jam.
+        </p>
+      </aside>
+
+      <!-- Bottom 4D Flood Propagation Timeline & Real-Time Exposure Bar -->
+      <div class="v3d-timeline-bar" aria-label="Kontrol Animasi Waktu Banjir 3D">
+        <div class="v3d-kpi-strip">
+          <div class="v3d-kpi-group">
+            <div class="v3d-kpi">
+              <span>Luas Genangan</span>
+              <strong id="v3d-stat-area">0.0 km&sup2;</strong>
+            </div>
+            <div class="v3d-kpi">
+              <span>Bangunan Terdampak</span>
+              <strong id="v3d-stat-bldg" style="color:#38bdf8;">0</strong>
+            </div>
+          </div>
+          <div class="v3d-class-counters">
+            <span class="v3d-cnt-pill" title="Bahaya Rendah (<0,76 m)"><span class="v3d-legend-dot" style="background:#22c55e;"></span><span id="v3d-stat-rendah">0</span></span>
+            <span class="v3d-cnt-pill" title="Bahaya Sedang (0,76-1,50 m)"><span class="v3d-legend-dot" style="background:#facc15;"></span><span id="v3d-stat-sedang">0</span></span>
+            <span class="v3d-cnt-pill" title="Bahaya Tinggi (>1,50 m)"><span class="v3d-legend-dot" style="background:#ef4444;"></span><span id="v3d-stat-tinggi">0</span></span>
+            <span class="v3d-cnt-pill" title="Berpotensi Tenggelam Penuh (Kedalaman >= Tinggi Bangunan)" style="border-color:rgba(168,85,247,0.55);color:#e9d5ff;"><span class="v3d-legend-dot" style="background:#a855f7;"></span>Tenggelam: <span id="v3d-stat-submerged">0</span></span>
+          </div>
+        </div>
+
+        <div class="v3d-playback-row">
+          <button type="button" class="v3d-play-btn" id="v3d-btn-play" title="Putar / Jeda Animasi (Spasi)">
+            <i class="fa-solid fa-play" aria-hidden="true"></i><span>Putar</span>
+          </button>
+          <button type="button" class="v3d-step-btn" id="v3d-btn-prev" title="Langkah Sebelumnya" aria-label="Langkah sebelumnya">
+            <i class="fa-solid fa-backward-step" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="v3d-step-btn" id="v3d-btn-next" title="Langkah Berikutnya" aria-label="Langkah berikutnya">
+            <i class="fa-solid fa-forward-step" aria-hidden="true"></i>
+          </button>
+
+          <div class="v3d-slider-wrap">
+            <input type="range" id="v3d-time-slider" class="v3d-time-slider" min="0" max="22" step="1" value="9"
+              aria-label="Timeline Simulasi Banjir (0 hingga 48 Jam)">
+            <div class="v3d-hour-box">
+              <span class="v3d-hour-label" id="v3d-hour-label">Jam ke-12</span>
+              <span class="v3d-phase-badge" id="v3d-phase-badge">Puncak Banjir</span>
+            </div>
+          </div>
+
+          <button type="button" class="v3d-step-btn" id="v3d-btn-peak" title="Lompat ke Puncak Banjir">
+            <i class="fa-solid fa-bolt" style="color:#facc15;" aria-hidden="true"></i> Puncak
+          </button>
+
+          <select id="v3d-speed-select" class="v3d-speed-select" aria-label="Kecepatan animasi">
+            <option value="1200">0.5x</option>
+            <option value="700" selected>1x</option>
+            <option value="380">2x</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
     <!-- Side Drawer with Photo Cards (Hidden by default) -->
     <aside class="side-drawer collapsed" id="side-drawer">
       <div class="drawer-header">
@@ -3422,6 +4015,12 @@
   <!-- GIS_TOOLS_SCRIPT_START -->
   <script src="gis_tools.js?v=1.0"></script>
   <!-- GIS_TOOLS_SCRIPT_END -->
+
+  <!-- 3D Kota Padang Viewer (MapLibre GL JS + Cloud-Native PMTiles) -->
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/pmtiles@3.2.0/dist/pmtiles.js"></script>
+  <script src="padang_3d/padang_3d_manifest.js?v=1.0"></script>
+  <script src="padang_3d_viewer.js?v=1.0"></script>
 
   <script>
     // --- Application State ---
@@ -3896,6 +4495,11 @@
           map,
           getActiveFloodRp: () => activeFloodRp
         });
+      }
+
+      // Wire 3D Kota Padang Flood & TUM GBA Building Viewer
+      if (window.Padang3DViewer && typeof window.Padang3DViewer.init === 'function') {
+        window.Padang3DViewer.init();
       }
     }
 
