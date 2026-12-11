@@ -1,19 +1,20 @@
 /**
- * Kota Padang 4D Flood + 3D Building Exposure Viewer (MapLibre GL JS + PMTiles)
+ * Provinsi Sumatera Barat — Multi-Region 3D/4D Flood & Building Exposure Viewer
+ * (MapLibre GL JS + Cloud-Native PMTiles + AWS Terrarium DEM)
  * -----------------------------------------------------------------------------
- * 100% static / client-side WebGL 3D viewer:
+ * Supports dynamic switching across all 16 Kabupaten/Kota in Sumatera Barat:
  *   - Free 3D Topography: AWS Mapzen Terrarium DEM tiles (zero API keys)
  *   - Animated Flood Wave: 23 subgrid SFINCS RP100 WebP frames (0h -> 48h)
- *   - 318,040 TUM GlobalBuildingAtlas LoD1 3D buildings via Cloud-Native PMTiles
- *   - Two-tone vertical 3D building extrusion: shows the rising flood waterline
- *     physically climbing each building's wall from 0 -> min(building_h, depth(t))
- *   - Click any 3D building to inspect height, flood ratio, and its 48h hydrograph
+ *   - TUM GlobalBuildingAtlas LoD1 3D buildings via per-region PMTiles
+ *   - Two-tone vertical 3D building extrusion: rising flood waterline on walls
+ *   - Click any 3D building to inspect height, flood ratio, & 48h hydrograph
  */
 (function (global) {
   'use strict';
 
   let map3d = null;
   let manifest = null;
+  let activeSlug = null;
   let protocolRegistered = false;
   let currentFrameIdx = 0;
   let isPlaying = false;
@@ -23,10 +24,11 @@
   let floodOpacity = 0.70;
   let terrainExag = 1.0;
   let activeBasemap3d = 'google-sat';
-  let framePreloaded = false;
+  let buildingsVisible = true;
   let activePopup = null;
 
-  const AVAILABLE_3D_REGIONS = new Set(['Kota_Padang']);
+  const manifestCache = new Map();
+  const preloadedRegions = new Set();
 
   const BASEMAPS_3D = {
     'google-sat': {
@@ -64,7 +66,14 @@
     return new URL(relPath, window.location.href).href;
   }
 
-  // Build MapLibre expression for flood depth in meters at active frame field (stored in cm)
+  function getRegionIndexMap() {
+    const m = new Map();
+    if (typeof REGIONS_3D_INDEX !== 'undefined' && REGIONS_3D_INDEX?.regions) {
+      REGIONS_3D_INDEX.regions.forEach(r => m.set(r.slug, r));
+    }
+    return m;
+  }
+
   function depthMetersExpr(field) {
     return ['/', ['coalesce', ['get', field], 0], 100];
   }
@@ -79,19 +88,18 @@
     if (colorMode === 'waterline') {
       return [
         'case',
-        ['>=', dM, hM], '#a855f7',     // Submerged full height -> violet warning
-        ['>', dM, 1.50], '#0284c7',    // Deep floodwater -> deep electric blue
-        ['>=', dM, 0.76], '#0ea5e9',   // Moderate floodwater -> vivid sky blue
-        '#38bdf8'                      // Shallow waterline -> bright cyan
+        ['>=', dM, hM], '#a855f7',
+        ['>', dM, 1.50], '#0284c7',
+        ['>=', dM, 0.76], '#0ea5e9',
+        '#38bdf8'
       ];
     }
-    // Perka BNPB No. 02/2012 + Full-submergence alert
     return [
       'case',
-      ['>=', dM, hM], '#a855f7',       // Submerged (depth >= building height)
-      ['>', dM, 1.50], '#ef4444',      // Tinggi (> 1.50 m)
-      ['>=', dM, 0.76], '#facc15',     // Sedang (0.76 - 1.50 m)
-      '#22c55e'                        // Rendah (0.15 - 0.76 m)
+      ['>=', dM, hM], '#a855f7',
+      ['>', dM, 1.50], '#ef4444',
+      ['>=', dM, 0.76], '#facc15',
+      '#22c55e'
     ];
   }
 
@@ -131,7 +139,6 @@
     const ax = pts[activeIdx]?.[0] ?? padL;
     const ay = pts[activeIdx]?.[1] ?? (padT + plotH);
 
-    // Optional roof height reference line if within plot range
     let roofLine = '';
     if (bldgH <= maxVal * 1.05) {
       const ry = padT + plotH - (Math.min(bldgH, maxVal) / maxVal) * plotH;
@@ -161,9 +168,11 @@
     const frame = manifest.frames[currentFrameIdx];
     const field = frame.field;
 
-    // 1. Update slider & live exposure dashboard
     const slider = document.getElementById('v3d-time-slider');
-    if (slider) slider.value = String(currentFrameIdx);
+    if (slider) {
+      slider.max = String(manifest.frames.length - 1);
+      slider.value = String(currentFrameIdx);
+    }
 
     const hrEl = document.getElementById('v3d-hour-label');
     if (hrEl) hrEl.textContent = frame.label;
@@ -184,8 +193,7 @@
 
     if (!map3d || !map3d.isStyleLoaded()) return;
 
-    // 2. Swap draped SFINCS flood WebP frame on 3D terrain
-    const imgSrc = map3d.getSource('padang-flood-wave');
+    const imgSrc = map3d.getSource('region-flood-wave');
     if (imgSrc && typeof imgSrc.updateImage === 'function') {
       imgSrc.updateImage({
         url: resolveUrl(frame.path),
@@ -193,7 +201,6 @@
       });
     }
 
-    // 3. Dynamically update two-tone vertical waterline on all 318k 3D buildings (GPU expression!)
     const dM = depthMetersExpr(field);
     const hM = buildingHeightExpr();
     const waterTop = ['min', hM, dM];
@@ -212,10 +219,10 @@
     }
   }
 
-  function preloadFrames() {
-    if (framePreloaded || !manifest) return;
-    framePreloaded = true;
-    manifest.frames.forEach(fr => {
+  function preloadRegionFrames(mf) {
+    if (!mf || preloadedRegions.has(mf.slug)) return;
+    preloadedRegions.add(mf.slug);
+    mf.frames.forEach(fr => {
       const img = new Image();
       img.src = resolveUrl(fr.path);
     });
@@ -235,7 +242,7 @@
       playTimer = null;
     }
     if (play && manifest) {
-      preloadFrames();
+      preloadRegionFrames(manifest);
       playTimer = setInterval(() => {
         const nextIdx = (currentFrameIdx + 1) % manifest.frames.length;
         applyFrame(nextIdx);
@@ -252,176 +259,108 @@
     }
   }
 
-  function initMapLibre3D() {
-    if (map3d) {
-      map3d.resize();
-      return;
-    }
-    if (typeof maplibregl === 'undefined' || typeof pmtiles === 'undefined') {
-      alert('Library MapLibre GL JS / PMTiles belum termuat. Pastikan koneksi internet aktif.');
-      return;
-    }
-    if (typeof PADANG_3D_MANIFEST === 'undefined' || !PADANG_3D_MANIFEST) {
-      alert('Data 3D Kota Padang (padang_3d_manifest.js) tidak ditemukan.');
-      return;
-    }
-    manifest = PADANG_3D_MANIFEST;
-
-    // Warn cleanly if user opened raw multi-file index.html via file:// (PMTiles Range Requests need HTTP/HTTPS)
-    const fileWarn = document.getElementById('v3d-file-warn');
-    if (fileWarn) {
-      fileWarn.hidden = window.location.protocol !== 'file:';
+  function mountRegionLayers(mf) {
+    if (!map3d) return;
+    if (activePopup) {
+      activePopup.remove();
+      activePopup = null;
     }
 
-    if (!protocolRegistered) {
-      const protocol = new pmtiles.Protocol();
-      maplibregl.addProtocol('pmtiles', protocol.tile);
-      protocolRegistered = true;
+    // Remove previous region layers & sources cleanly
+    for (const lid of ['buildings-dry-part', 'buildings-flooded-part', 'region-flood-layer']) {
+      if (map3d.getLayer(lid)) map3d.removeLayer(lid);
+    }
+    for (const sid of ['region-buildings', 'region-flood-wave']) {
+      if (map3d.getSource(sid)) map3d.removeSource(sid);
     }
 
-    // Configure timeline slider & region subtitle
-    const slider = document.getElementById('v3d-time-slider');
-    if (slider) {
-      slider.min = '0';
-      slider.max = String(manifest.frames.length - 1);
-      slider.value = String(manifest.peak_frame_index || 10);
-    }
+    const startIdx = mf.peak_frame_index ?? 10;
+    const startFrame = mf.frames[startIdx] || mf.frames[0];
+    const pmtilesAbsUrl = resolveUrl(mf.pmtiles_path);
+    const vis = buildingsVisible ? 'visible' : 'none';
 
-    const regionEl = document.getElementById('v3d-region-name');
-    if (regionEl && manifest.region) {
-      regionEl.textContent = manifest.region;
-    }
+    map3d.addSource('region-flood-wave', {
+      type: 'image',
+      url: resolveUrl(startFrame.path),
+      coordinates: mf.frame_coordinates
+    });
 
-    const startCam = manifest.camera_presets[1] || manifest.camera_presets[0];
-    const startFrameIdx = manifest.peak_frame_index ?? 9;
-    const startFrame = manifest.frames[startFrameIdx];
-    const pmtilesAbsUrl = resolveUrl(manifest.pmtiles_path);
+    map3d.addSource('region-buildings', {
+      type: 'vector',
+      url: `pmtiles://${pmtilesAbsUrl}`,
+      attribution: '3D Buildings &copy; TUM GlobalBuildingAtlas (LoD1)'
+    });
 
-    map3d = new maplibregl.Map({
-      container: 'map-3d',
-      center: startCam.center,
-      zoom: startCam.zoom,
-      pitch: startCam.pitch,
-      bearing: startCam.bearing,
-      maxPitch: 78,
-      antialias: true,
-      style: {
-        version: 8,
-        sources: {
-          'basemap-3d': {
-            type: 'raster',
-            tiles: BASEMAPS_3D[activeBasemap3d].tiles,
-            tileSize: 256,
-            attribution: BASEMAPS_3D[activeBasemap3d].attribution
-          },
-          'terrain-dem': {
-            type: 'raster-dem',
-            tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
-            encoding: 'terrarium',
-            tileSize: 256,
-            maxzoom: 15,
-            attribution: 'Terrain &copy; Mapzen / AWS Open Data'
-          },
-          'padang-flood-wave': {
-            type: 'image',
-            url: resolveUrl(startFrame.path),
-            coordinates: manifest.frame_coordinates
-          },
-          'padang-buildings': {
-            type: 'vector',
-            url: `pmtiles://${pmtilesAbsUrl}`,
-            attribution: '3D Buildings &copy; TUM GlobalBuildingAtlas (LoD1)'
-          }
-        },
-        sky: {
-          'sky-color': '#0f172a',
-          'horizon-color': '#1e3a8a',
-          'fog-color': '#0f172a',
-          'sky-horizon-blend': 0.5,
-          'horizon-fog-blend': 0.65,
-          'fog-ground-blend': 0.75
-        },
-        terrain: {
-          source: 'terrain-dem',
-          exaggeration: terrainExag
-        },
-        layers: [
-          {
-            id: 'basemap-layer',
-            type: 'raster',
-            source: 'basemap-3d'
-          },
-          {
-            id: 'hillshade-layer',
-            type: 'hillshade',
-            source: 'terrain-dem',
-            paint: {
-              'hillshade-exaggeration': 0.35,
-              'hillshade-shadow-color': '#020617',
-              'hillshade-highlight-color': '#f8fafc'
-            }
-          },
-          {
-            id: 'padang-flood-layer',
-            type: 'raster',
-            source: 'padang-flood-wave',
-            paint: {
-              'raster-opacity': floodOpacity,
-              'raster-fade-duration': 0
-            }
-          },
-          // Lower flooded portion of each 3D building (rising waterline!)
-          {
-            id: 'buildings-flooded-part',
-            type: 'fill-extrusion',
-            source: 'padang-buildings',
-            'source-layer': manifest.source_layer,
-            minzoom: 12.5,
-            filter: ['>=', ['coalesce', ['get', startFrame.field], 0], 15],
-            paint: {
-              'fill-extrusion-base': 0,
-              'fill-extrusion-height': ['min', buildingHeightExpr(), depthMetersExpr(startFrame.field)],
-              'fill-extrusion-color': floodedWallColorExpr(startFrame.field),
-              'fill-extrusion-opacity': 0.96,
-              'fill-extrusion-vertical-gradient': true
-            }
-          },
-          // Upper dry portion of every 3D building (sits cleanly above waterline!)
-          {
-            id: 'buildings-dry-part',
-            type: 'fill-extrusion',
-            source: 'padang-buildings',
-            'source-layer': manifest.source_layer,
-            minzoom: 12.5,
-            paint: {
-              'fill-extrusion-base': [
-                'case',
-                ['>=', ['coalesce', ['get', startFrame.field], 0], 15],
-                ['min', buildingHeightExpr(), depthMetersExpr(startFrame.field)],
-                0
-              ],
-              'fill-extrusion-height': buildingHeightExpr(),
-              'fill-extrusion-color': dryUpperColorExpr(),
-              'fill-extrusion-opacity': 0.92,
-              'fill-extrusion-vertical-gradient': true
-            }
-          }
-        ]
+    map3d.addLayer({
+      id: 'region-flood-layer',
+      type: 'raster',
+      source: 'region-flood-wave',
+      paint: {
+        'raster-opacity': floodOpacity,
+        'raster-fade-duration': 0
       }
     });
 
-    map3d.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
-    map3d.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
-
-    map3d.on('load', () => {
-      applyFrame(startFrameIdx);
-      preloadFrames();
+    map3d.addLayer({
+      id: 'buildings-flooded-part',
+      type: 'fill-extrusion',
+      source: 'region-buildings',
+      'source-layer': mf.source_layer || 'buildings',
+      minzoom: 12.5,
+      layout: { visibility: vis },
+      filter: ['>=', ['coalesce', ['get', startFrame.field], 0], 15],
+      paint: {
+        'fill-extrusion-base': 0,
+        'fill-extrusion-height': ['min', buildingHeightExpr(), depthMetersExpr(startFrame.field)],
+        'fill-extrusion-color': floodedWallColorExpr(startFrame.field),
+        'fill-extrusion-opacity': 0.96,
+        'fill-extrusion-vertical-gradient': true
+      }
     });
 
-    // Click any 3D building to inspect height vs. flood depth & 48h hydrograph
+    map3d.addLayer({
+      id: 'buildings-dry-part',
+      type: 'fill-extrusion',
+      source: 'region-buildings',
+      'source-layer': mf.source_layer || 'buildings',
+      minzoom: 12.5,
+      layout: { visibility: vis },
+      paint: {
+        'fill-extrusion-base': [
+          'case',
+          ['>=', ['coalesce', ['get', startFrame.field], 0], 15],
+          ['min', buildingHeightExpr(), depthMetersExpr(startFrame.field)],
+          0
+        ],
+        'fill-extrusion-height': buildingHeightExpr(),
+        'fill-extrusion-color': dryUpperColorExpr(),
+        'fill-extrusion-opacity': 0.92,
+        'fill-extrusion-vertical-gradient': true
+      }
+    });
+
+    applyFrame(startIdx);
+    preloadRegionFrames(mf);
+  }
+
+  async function fetchRegionManifest(slug) {
+    if (manifestCache.has(slug)) return manifestCache.get(slug);
+    const idxMap = getRegionIndexMap();
+    const entry = idxMap.get(slug);
+    const relPath = entry ? entry.manifest_path : `3d_regions/${slug}/manifest.json`;
+    const resp = await fetch(resolveUrl(relPath));
+    if (!resp.ok) {
+      throw new Error(`Manifest 3D untuk ${slug} tidak ditemukan (HTTP ${resp.status}).`);
+    }
+    const mf = await resp.json();
+    manifestCache.set(slug, mf);
+    return mf;
+  }
+
+  function bindBuildingClickHandlers() {
     const handleBuildingClick = (e) => {
       const feat = e.features && e.features[0];
-      if (!feat) return;
+      if (!feat || !manifest) return;
       const p = feat.properties || {};
       const fr = manifest.frames[currentFrameIdx];
       const bldgH = Number(p.h || 4);
@@ -477,19 +416,131 @@
     });
   }
 
+  async function loadRegionInto3D(slug) {
+    if (typeof maplibregl === 'undefined' || typeof pmtiles === 'undefined') {
+      alert('Library MapLibre GL JS / PMTiles belum termuat. Pastikan koneksi internet aktif.');
+      return;
+    }
+
+    const fileWarn = document.getElementById('v3d-file-warn');
+    if (fileWarn) fileWarn.hidden = window.location.protocol !== 'file:';
+
+    setPlaying(false);
+    let mf;
+    try {
+      mf = await fetchRegionManifest(slug);
+    } catch (err) {
+      console.error('[3D Viewer]', err);
+      alert(err.message);
+      return;
+    }
+
+    manifest = mf;
+    activeSlug = slug;
+
+    const regionEl = document.getElementById('v3d-region-name');
+    if (regionEl) regionEl.textContent = mf.region;
+
+    if (!protocolRegistered) {
+      const protocol = new pmtiles.Protocol();
+      maplibregl.addProtocol('pmtiles', protocol.tile);
+      protocolRegistered = true;
+    }
+
+    const cam = mf.default_camera || { center: [100.362, -0.956], zoom: 14.8, pitch: 60, bearing: 28 };
+
+    if (!map3d) {
+      map3d = new maplibregl.Map({
+        container: 'map-3d',
+        center: cam.center,
+        zoom: cam.zoom,
+        pitch: cam.pitch,
+        bearing: cam.bearing,
+        maxPitch: 78,
+        antialias: true,
+        style: {
+          version: 8,
+          sources: {
+            'basemap-3d': {
+              type: 'raster',
+              tiles: BASEMAPS_3D[activeBasemap3d].tiles,
+              tileSize: 256,
+              attribution: BASEMAPS_3D[activeBasemap3d].attribution
+            },
+            'terrain-dem': {
+              type: 'raster-dem',
+              tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+              encoding: 'terrarium',
+              tileSize: 256,
+              maxzoom: 15,
+              attribution: 'Terrain &copy; Mapzen / AWS Open Data'
+            }
+          },
+          sky: {
+            'sky-color': '#0f172a',
+            'horizon-color': '#1e3a8a',
+            'fog-color': '#0f172a',
+            'sky-horizon-blend': 0.5,
+            'horizon-fog-blend': 0.65,
+            'fog-ground-blend': 0.75
+          },
+          terrain: {
+            source: 'terrain-dem',
+            exaggeration: terrainExag
+          },
+          layers: [
+            { id: 'basemap-layer', type: 'raster', source: 'basemap-3d' },
+            {
+              id: 'hillshade-layer',
+              type: 'hillshade',
+              source: 'terrain-dem',
+              paint: {
+                'hillshade-exaggeration': 0.35,
+                'hillshade-shadow-color': '#020617',
+                'hillshade-highlight-color': '#f8fafc'
+              }
+            }
+          ]
+        }
+      });
+
+      map3d.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+      map3d.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
+      bindBuildingClickHandlers();
+
+      map3d.on('load', () => {
+        mountRegionLayers(manifest);
+      });
+    } else {
+      map3d.resize();
+      if (map3d.isStyleLoaded()) {
+        mountRegionLayers(mf);
+      } else {
+        map3d.once('load', () => mountRegionLayers(mf));
+      }
+      map3d.flyTo({
+        center: cam.center,
+        zoom: cam.zoom,
+        pitch: cam.pitch,
+        bearing: cam.bearing,
+        duration: 1400
+      });
+    }
+  }
+
   function populateHeader3dDropdown() {
     const sel = document.getElementById('header-3d-select');
     if (!sel) return;
     sel.innerHTML = '<option value="">Tampilan 3D</option>';
 
+    const availMap = getRegionIndexMap();
     const kabList = (typeof FLOOD_LAYERS_MANIFEST !== 'undefined' && FLOOD_LAYERS_MANIFEST?.kab_kota_list)
       ? FLOOD_LAYERS_MANIFEST.kab_kota_list
-      : [{ slug: 'Kota_Padang', name: 'Kota Padang' }];
+      : Array.from(availMap.values()).map(r => ({ slug: r.slug, name: r.name }));
 
-    // Put available 3D regions first, then remaining Kabupaten/Kota alphabetically as coming soon
     const sorted = [...kabList].sort((a, b) => {
-      const avA = AVAILABLE_3D_REGIONS.has(a.slug) ? 0 : 1;
-      const avB = AVAILABLE_3D_REGIONS.has(b.slug) ? 0 : 1;
+      const avA = availMap.has(a.slug) ? 0 : 1;
+      const avB = availMap.has(b.slug) ? 0 : 1;
       if (avA !== avB) return avA - avB;
       return a.name.localeCompare(b.name, 'id');
     });
@@ -497,7 +548,7 @@
     sorted.forEach(item => {
       const opt = document.createElement('option');
       opt.value = item.slug;
-      if (AVAILABLE_3D_REGIONS.has(item.slug)) {
+      if (availMap.has(item.slug)) {
         opt.textContent = item.name;
       } else {
         opt.textContent = `${item.name} (coming soon)`;
@@ -517,7 +568,7 @@
     if (sel && regionSlug) sel.value = regionSlug;
     modal.hidden = false;
     wrap?.classList.add('is-active-tool');
-    requestAnimationFrame(() => initMapLibre3D());
+    requestAnimationFrame(() => loadRegionInto3D(regionSlug));
   }
 
   function close3DModal() {
@@ -539,14 +590,14 @@
         close3DModal();
         return;
       }
-      if (AVAILABLE_3D_REGIONS.has(slug)) {
-        const label = e.target.selectedOptions[0]?.textContent || 'Kota Padang';
+      const availMap = getRegionIndexMap();
+      if (availMap.has(slug)) {
+        const label = availMap.get(slug)?.name || e.target.selectedOptions[0]?.textContent || slug;
         open3DModal(slug, label);
       }
     });
 
     document.getElementById('v3d-btn-close')?.addEventListener('click', close3DModal);
-
     document.getElementById('v3d-btn-play')?.addEventListener('click', () => setPlaying(!isPlaying));
     document.getElementById('v3d-btn-prev')?.addEventListener('click', () => {
       setPlaying(false);
@@ -592,13 +643,14 @@
       floodOpacity = pct / 100;
       const out = document.getElementById('v3d-opacity-val');
       if (out) out.textContent = `${pct}%`;
-      if (map3d && map3d.getLayer('padang-flood-layer')) {
-        map3d.setPaintProperty('padang-flood-layer', 'raster-opacity', floodOpacity);
+      if (map3d && map3d.getLayer('region-flood-layer')) {
+        map3d.setPaintProperty('region-flood-layer', 'raster-opacity', floodOpacity);
       }
     });
 
     document.getElementById('v3d-toggle-buildings')?.addEventListener('change', (e) => {
-      const vis = e.target.checked ? 'visible' : 'none';
+      buildingsVisible = e.target.checked;
+      const vis = buildingsVisible ? 'visible' : 'none';
       if (map3d) {
         if (map3d.getLayer('buildings-flooded-part')) map3d.setLayoutProperty('buildings-flooded-part', 'visibility', vis);
         if (map3d.getLayer('buildings-dry-part')) map3d.setLayoutProperty('buildings-dry-part', 'visibility', vis);
@@ -619,6 +671,7 @@
   global.Padang3DViewer = {
     init: wireUI,
     open: open3DModal,
-    close: close3DModal
+    close: close3DModal,
+    getActiveSlug: () => activeSlug
   };
 })(window);
